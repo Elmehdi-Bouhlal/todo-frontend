@@ -1,0 +1,7 @@
+<dialog #dialog [attr.aria-label]="ariaLabel()" (cancel)="closeDialog($event)">
+  <button type="button" class="close-button" aria-label="Close dialog" (click)="closeDialog()">
+    <svg lucideX aria-hidden="true"></svg>
+  </button>
+
+  <ng-content />
+</dialog>

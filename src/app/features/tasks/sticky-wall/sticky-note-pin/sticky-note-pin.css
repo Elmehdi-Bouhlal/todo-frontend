@@ -1,0 +1,54 @@
+:host {
+  --pin-main: #f4b800;
+  --pin-dark: #b77900;
+  --pin-highlight: #ffd454;
+  display: block;
+}
+
+:host([data-theme='blue']) {
+  --pin-main: #269ed9;
+  --pin-dark: #176c99;
+  --pin-highlight: #68c9f2;
+}
+
+:host([data-theme='green']) {
+  --pin-main: #4ec996;
+  --pin-dark: #27825e;
+  --pin-highlight: #83e1bc;
+}
+
+:host([data-theme='pink']) {
+  --pin-main: #f44366;
+  --pin-dark: #b32043;
+  --pin-highlight: #ff7892;
+}
+
+:host([data-theme='purple']) {
+  --pin-main: #8145dc;
+  --pin-dark: #52229e;
+  --pin-highlight: #aa79ef;
+}
+
+:host([data-theme='orange']) {
+  --pin-main: #f59e0b;
+  --pin-dark: #a86200;
+  --pin-highlight: #ffc456;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pin-main {
+  fill: var(--pin-main);
+}
+
+.pin-dark {
+  fill: var(--pin-dark);
+}
+
+.pin-highlight {
+  fill: var(--pin-highlight);
+}

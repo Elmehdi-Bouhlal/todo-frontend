@@ -1,0 +1,20 @@
+:host {
+  display: block;
+}
+
+.review-stage {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.review-slide {
+  transform-origin: center top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-stage,
+  .review-slide,
+  .review-annotations {
+    transition: none;
+  }
+}

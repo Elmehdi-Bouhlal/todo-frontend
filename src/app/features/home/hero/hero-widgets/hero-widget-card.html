@@ -1,0 +1,68 @@
+<article
+  class="liquid-glass flex h-full min-h-[120px]
+         items-center gap-3 overflow-hidden rounded-2xl
+         p-3 text-left transition-all duration-500"
+>
+  <div
+    class="relative flex shrink-0 items-center justify-center
+           overflow-hidden rounded-xl bg-white/35
+           ring-1 ring-white/45"
+    [ngClass]="compact() ? 'size-16' : 'h-24 w-[116px]'"
+    aria-hidden="true"
+  >
+    @switch (widget().kind) {
+      @case ('energy') {
+        <svg
+          lucideSolarPanel
+          class="size-16 text-sky-800"
+          [strokeWidth]="1.7"
+        ></svg>
+      }
+      @case ('community') {
+        <div class="flex -space-x-2">
+          <span class="flex size-8 items-center justify-center rounded-full border-2 border-white bg-amber-300 text-[10px] font-bold text-amber-950">A</span>
+          <span class="flex size-8 items-center justify-center rounded-full border-2 border-white bg-emerald-300 text-[10px] font-bold text-emerald-950">M</span>
+          <span class="flex size-8 items-center justify-center rounded-full border-2 border-white bg-sky-300 text-[10px] font-bold text-sky-950">J</span>
+          <span class="flex size-8 items-center justify-center rounded-full border-2 border-white bg-white text-[9px] font-bold text-slate-800">+99</span>
+        </div>
+      }
+      @case ('mobility') {
+        <svg
+          lucideBusFront
+          class="size-14 text-sky-700"
+          [strokeWidth]="1.8"
+        ></svg>
+      }
+      @case ('green-spaces') {
+        <svg
+          lucideTreePine
+          class="size-16 text-lime-700"
+          [strokeWidth]="1.7"
+        ></svg>
+      }
+      @case ('services') {
+        <svg
+          lucideNetwork
+          class="size-16 text-indigo-700"
+          [strokeWidth]="1.7"
+        ></svg>
+      }
+    }
+  </div>
+
+  <div class="min-w-0">
+    <h2
+      class="font-semibold leading-tight tracking-tight
+             text-slate-900"
+      [ngClass]="compact() ? 'text-[13px]' : 'text-base'"
+    >
+      {{ widget().title }}
+    </h2>
+    <p
+      class="mt-2 leading-[1.45] text-slate-700"
+      [ngClass]="compact() ? 'text-[10px]' : 'text-[11px]'"
+    >
+      {{ widget().description }}
+    </p>
+  </div>
+</article>

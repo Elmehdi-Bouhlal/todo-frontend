@@ -1,0 +1,42 @@
+{
+  "tasks": [
+    {
+      "id": "research-content-ideas",
+      "title": "Research content ideas",
+      "completed": false
+    },
+    {
+      "id": "create-guest-author-database",
+      "title": "Create a database of guest authors",
+      "completed": false
+    },
+    {
+      "id": "renew-drivers-license",
+      "title": "Renew driver’s license",
+      "completed": false,
+      "dueDate": "22-03-22",
+      "subtaskCount": 1,
+      "list": {
+        "id": "personal",
+        "label": "Personal",
+        "color": "#ff5b67"
+      }
+    },
+    {
+      "id": "consult-accountant",
+      "title": "Consult accountant",
+      "completed": false,
+      "subtaskCount": 3,
+      "list": {
+        "id": "list-1",
+        "label": "List",
+        "color": "#ffd400"
+      }
+    },
+    {
+      "id": "print-business-card",
+      "title": "Print business card",
+      "completed": false
+    }
+  ]
+}

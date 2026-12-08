@@ -1,0 +1,122 @@
+
+@reference "tailwindcss";
+
+/* ================================
+   NAVBAR CONTAINER
+================================ */
+
+.navbar-shell {
+  @apply fixed inset-x-0 top-0 z-50
+  w-full text-slate-900;
+
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    backdrop-filter 240ms ease;
+}
+
+.navbar-shell.liquid-glass {
+  border-width: 0 0 1px;
+}
+
+@media (min-width: 1024px) {
+  .navbar-menu.liquid-glass {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ================================
+   NAVIGATION LINKS
+================================ */
+
+.navbar-link {
+  @apply inline-flex w-full items-center
+  gap-1.5 rounded-md px-2.5 py-2
+  text-sm font-medium text-slate-900
+  transition-colors duration-200;
+}
+
+.navbar-link:hover {
+  @apply bg-black/5;
+}
+
+/* ================================
+   DROPDOWN SUMMARY
+================================ */
+
+.navbar-summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.navbar-summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ================================
+   DROPDOWN LINKS
+================================ */
+
+.navbar-dropdown-link {
+  @apply block rounded-lg px-3 py-2
+  text-sm text-slate-800
+  transition-colors duration-200;
+}
+
+.navbar-dropdown-link:hover {
+  @apply bg-slate-100;
+}
+
+/* ================================
+   ACTIVE NAVIGATION LINK
+================================ */
+
+.navbar-link-active {
+  @apply bg-black/10;
+}
+
+/* ================================
+   CALL TO ACTION BUTTON
+================================ */
+
+.navbar-cta {
+  @apply inline-flex items-center justify-center
+  rounded-sm bg-[#202020] px-6 py-2.5
+  text-sm font-semibold text-white
+  transition-colors duration-200;
+}
+
+.navbar-cta:hover {
+  @apply bg-[#363636];
+}
+
+/* ================================
+   ACCESSIBILITY
+================================ */
+
+.navbar-link:focus-visible,
+.navbar-dropdown-link:focus-visible,
+.navbar-cta:focus-visible {
+  @apply outline-2 outline-offset-2
+  outline-slate-900;
+}
+
+@media (max-width: 640px) {
+  .navbar-cta {
+    @apply px-4 py-2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-link,
+  .navbar-dropdown-link,
+  .navbar-cta,
+  .navbar-shell {
+    transition: none;
+  }
+}

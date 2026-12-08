@@ -1,0 +1,58 @@
+<header class="form-header">
+  <h2>Create account</h2>
+  <p>Register to get started</p>
+</header>
+
+<form class="auth-form" ngNativeValidate (ngSubmit)="register()">
+  <div class="field">
+    <label>
+      <span class="sr-only">Username</span>
+      <svg lucideUserRound aria-hidden="true"></svg>
+      <input name="username" type="text" placeholder="Username" autocomplete="username" required />
+    </label>
+  </div>
+
+  <div class="field">
+    <label>
+      <span class="sr-only">Email</span>
+      <svg lucideMail aria-hidden="true"></svg>
+      <input name="email" type="email" placeholder="Email" autocomplete="email" required />
+    </label>
+  </div>
+
+  <div class="field">
+    <label>
+      <span class="sr-only">Password</span>
+      <svg lucideLockKeyhole aria-hidden="true"></svg>
+      <input
+        name="password"
+        [type]="passwordVisible() ? 'text' : 'password'"
+        placeholder="Password"
+        autocomplete="new-password"
+        required
+      />
+    </label>
+    <button
+      type="button"
+      class="password-toggle"
+      [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+      (click)="togglePasswordVisibility()"
+    >
+      <svg lucideEye aria-hidden="true"></svg>
+    </button>
+  </div>
+
+  <button type="submit" class="submit-button">Register</button>
+</form>
+
+<div class="divider" aria-hidden="true">or</div>
+
+<button type="button" class="google-button" (click)="registerWithGoogle()">
+  <img src="/icons/google.svg" alt="" width="24" height="24" />
+  Register with Google
+</button>
+
+<p class="form-switch">
+  Already have an account?
+  <button type="button" (click)="openLogin()">Log in</button>
+</p>

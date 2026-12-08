@@ -1,0 +1,128 @@
+<section
+  class="min-h-svh w-full bg-white px-5 py-5 text-slate-950
+         sm:px-6 sm:py-6 lg:px-7"
+  aria-labelledby="today-title"
+>
+  <header class="flex items-center gap-5">
+    <h1
+      id="today-title"
+      class="text-4xl font-[700] tracking-[-0.045em] sm:text-5xl"
+    >
+      Today
+    </h1>
+    <span class="h-11 w-px bg-slate-200" aria-hidden="true"></span>
+    <span class="text-4xl font-normal tracking-[-0.04em] sm:text-5xl">
+      {{ state().data?.tasks?.length ?? 0 }}
+    </span>
+  </header>
+
+  <button
+    type="button"
+    class="mt-8 flex w-full items-center gap-3 border-y border-slate-200
+           px-3 py-4 text-left text-base text-slate-600 transition-colors
+           hover:bg-slate-50 focus-visible:outline-2
+           focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+  >
+    <svg lucidePlus class="size-5" aria-hidden="true"></svg>
+    <span>Add New Task</span>
+  </button>
+
+  @if (state().loading) {
+    <div class="space-y-px" aria-label="Loading today's tasks">
+      @for (placeholder of [1, 2, 3, 4, 5]; track placeholder) {
+        <div class="h-16 animate-pulse border-b border-slate-100 bg-slate-50"></div>
+      }
+    </div>
+  } @else if (state().error) {
+    <div
+      class="mt-6 rounded-xl border border-rose-200 bg-rose-50
+             px-5 py-4 text-sm text-rose-800"
+      role="alert"
+    >
+      Today’s tasks could not be loaded.
+    </div>
+  } @else {
+    <ul>
+      @for (task of state().data?.tasks ?? []; track task.id) {
+        <li
+          class="grid grid-cols-[auto_minmax(0,1fr)_auto]
+                 items-start gap-3 border-b border-slate-200 px-3 py-3.5"
+        >
+          <button
+            type="button"
+            appTaskCompletionToggle
+            class="mt-0.5 flex size-5 items-center justify-center rounded-md
+                   border border-slate-300 text-white transition-colors
+                   focus-visible:outline-2 focus-visible:outline-offset-2
+                   focus-visible:outline-slate-900"
+            [taskId]="task.id"
+            [taskTitle]="task.title"
+            [completed]="completedTaskIds().has(task.id)"
+            (taskCompletionChange)="updateTaskCompletion($event)"
+          >
+            @if (completedTaskIds().has(task.id)) {
+              <svg lucideCheck class="size-3.5" aria-hidden="true"></svg>
+            }
+          </button>
+
+          <div class="min-w-0">
+            <p
+              class="truncate text-sm font-semibold sm:text-base"
+              [class.line-through]="completedTaskIds().has(task.id)"
+              [class.text-slate-400]="completedTaskIds().has(task.id)"
+            >
+              {{ task.title }}
+            </p>
+
+            @if (task.dueDate || task.subtaskCount || task.list) {
+              <div
+                class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2
+                       text-xs font-medium text-slate-700"
+              >
+                @if (task.dueDate) {
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg lucideCalendarDays class="size-4" aria-hidden="true"></svg>
+                    {{ task.dueDate }}
+                  </span>
+                }
+
+                @if (task.subtaskCount) {
+                  <span class="inline-flex items-center gap-2">
+                    <span
+                      class="rounded-md bg-slate-100 px-2 py-0.5 font-semibold"
+                    >
+                      {{ task.subtaskCount }}
+                    </span>
+                    Subtasks
+                  </span>
+                }
+
+                @if (task.list; as list) {
+                  <span class="inline-flex items-center gap-2">
+                    <span
+                      class="size-4 rounded-[4px]"
+                      [style.background-color]="list.color"
+                      aria-hidden="true"
+                    ></span>
+                    {{ list.label }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="flex size-8 items-center justify-center rounded-lg
+                   text-slate-600 transition-colors hover:bg-slate-100
+                   focus-visible:outline-2 focus-visible:outline-offset-1
+                   focus-visible:outline-slate-900"
+            [attr.aria-label]="'Open ' + task.title"
+          >
+            <svg lucideChevronRight class="size-5" aria-hidden="true"></svg>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

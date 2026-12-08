@@ -1,0 +1,200 @@
+<aside
+  class="dashboard-sidebar sticky top-0 flex h-svh shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white px-5 py-6 text-slate-900 transition-[width,padding] duration-300"
+  [ngClass]="collapsed() ? 'w-[84px] px-3' : 'w-[272px]'"
+  aria-label="Dashboard sidebar"
+>
+  <div
+    class="flex items-center gap-3"
+    [class.justify-between]="!collapsed()"
+    [class.justify-center]="collapsed()"
+    [class.px-2]="!collapsed()"
+    [class.pr-1]="collapsed()"
+  >
+    @if (!collapsed()) {
+    <h1 class="text-2xl font-[700] tracking-[-0.035em]">Menu</h1>
+    }
+
+    <button
+      type="button"
+      class="flex size-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      [class.ml-auto]="!collapsed()"
+      [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="toggleCollapsed()"
+    >
+      @if (collapsed()) {
+      <svg lucidePanelLeftOpen class="size-5" aria-hidden="true"></svg>
+      } @else {
+      <svg lucidePanelLeftClose class="size-5" aria-hidden="true"></svg>
+      }
+    </button>
+  </div>
+
+  <label
+    class="mt-5 flex h-11 items-center gap-3 rounded-xl border border-transparent px-3 text-slate-500 transition-colors focus-within:border-slate-300 focus-within:bg-slate-50"
+    [class.justify-center]="collapsed()"
+  >
+    <span class="sr-only">Search dashboard menu</span>
+    <svg lucideSearch class="size-5 shrink-0" aria-hidden="true"></svg>
+    @if (!collapsed()) {
+    <input
+      type="search"
+      class="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500"
+      placeholder="Search"
+      autocomplete="off"
+      [value]="searchQuery()"
+      (input)="updateSearch($event)"
+    />
+    }
+  </label>
+
+  <nav
+    class="sidebar-scrollbar mt-7 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1"
+    aria-label="Task navigation"
+  >
+    <div>
+      @if (!collapsed()) {
+      <h2 class="px-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-700">Tasks</h2>
+      }
+
+      <ul class="mt-2 space-y-1">
+        @for (item of taskItems | sidebarSearch: searchQuery(); track item.id) {
+        <li>
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="bg-slate-100 font-semibold"
+            #taskLink="routerLinkActive"
+            class="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+            [class.justify-center]="collapsed()"
+            [attr.aria-current]="taskLink.isActive ? 'page' : null"
+            [attr.aria-label]="collapsed() ? item.label : null"
+          >
+            <svg
+              [lucideIcon]="item.icon"
+              class="size-[18px] shrink-0 text-slate-600"
+              aria-hidden="true"
+            ></svg>
+            @if (!collapsed()) {
+            <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+            @if (item.badge !== undefined) {
+            <span
+              class="flex min-w-7 items-center justify-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold"
+            >
+              {{ item.badge }}
+            </span>
+            } }
+          </a>
+        </li>
+        }
+      </ul>
+    </div>
+
+    <div class="mt-7">
+      @if (!collapsed()) {
+      <h2 class="px-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-700">Lists</h2>
+      }
+
+      <ul class="mt-2 space-y-1">
+        @for (item of listItems | sidebarSearch: searchQuery(); track item.id) {
+        <li>
+          <button
+            type="button"
+            class="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+            [class.bg-slate-100]="activeListId() === item.id"
+            [class.justify-center]="collapsed()"
+            [attr.aria-pressed]="activeListId() === item.id"
+            [attr.aria-label]="collapsed() ? item.label : null"
+            (click)="selectList(item.id)"
+          >
+            <span
+              class="size-4 shrink-0 rounded-[5px]"
+              [ngClass]="item.colorClass"
+              aria-hidden="true"
+            ></span>
+            @if (!collapsed()) {
+            <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+            @if (item.badge !== undefined) {
+            <span
+              class="flex min-w-7 items-center justify-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold"
+            >
+              {{ item.badge }}
+            </span>
+            } }
+          </button>
+        </li>
+        }
+
+        <li>
+          <button
+            type="button"
+            class="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+            [class.justify-center]="collapsed()"
+            aria-label="Add new list"
+          >
+            <svg lucidePlus class="size-[18px] shrink-0 text-slate-600" aria-hidden="true"></svg>
+            @if (!collapsed()) {
+            <span>Add New List</span>
+            }
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    @if (!collapsed()) {
+    <div class="mt-7">
+      <h2 class="px-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-700">Tags</h2>
+
+      <div class="mt-3 flex flex-wrap gap-2 px-1">
+        @for (tag of tagItems; track tag.id) {
+        <button
+          type="button"
+          class="rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          [ngClass]="
+                tag.active ? 'bg-cyan-100 hover:bg-cyan-200' : 'bg-slate-100 hover:bg-slate-200'
+              "
+        >
+          {{ tag.label }}
+        </button>
+        }
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        >
+          <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
+          Add Tag
+        </button>
+      </div>
+    </div>
+    } @else {
+    <div class="mt-7 flex justify-center text-slate-600" aria-label="Tags">
+      <svg lucideTags class="size-5" aria-hidden="true"></svg>
+    </div>
+    }
+
+    <ul class="mt-auto space-y-1 border-t border-slate-200 pt-4">
+      <!--@for (item of actionItems; track item.id) {
+        <li>
+          @if (item.id === 'sign-out' && authSession.status() === 'checking') {
+            <app-auth-button-skeleton [collapsed]="collapsed()" />
+          } @else {
+            <button
+              type="button"
+              class="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+              [class.justify-center]="collapsed()"
+              [attr.aria-label]="collapsed() ? item.label : null"
+            >
+              <svg
+                [lucideIcon]="item.icon"
+                class="size-[18px] shrink-0 text-slate-600"
+                aria-hidden="true"
+              ></svg>
+              @if (!collapsed()) {
+                <span>{{ item.label }}</span>
+              }
+            </button>
+          }
+        </li>
+      }-->
+    </ul>
+  </nav>
+</aside>

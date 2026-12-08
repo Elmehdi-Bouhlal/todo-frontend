@@ -1,0 +1,17 @@
+<div class="dashboard-layout flex min-h-screen bg-white">
+  <app-sidebar />
+
+  <main class="min-w-0 flex-1 bg-white">
+    <router-outlet />
+  </main>
+</div>
+
+<app-auth-dialog [(open)]="authDialog.open">
+  @if (authDialog.open()) {
+    @if (authDialog.form() === 'login') {
+      <app-login-form (registerRequested)="authDialog.show('register')" />
+    } @else {
+      <app-register-form (loginRequested)="authDialog.show('login')" />
+    }
+  }
+</app-auth-dialog>

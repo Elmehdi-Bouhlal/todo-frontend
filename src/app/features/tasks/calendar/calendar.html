@@ -1,0 +1,88 @@
+<section
+  class="task-calendar-page min-h-svh w-full bg-white px-5 py-5
+         text-slate-950 sm:px-6 sm:py-6 lg:px-7"
+  aria-labelledby="calendar-title"
+>
+  <header class="flex items-center justify-between gap-4">
+    <h1
+      id="calendar-title"
+      class="text-4xl font-[700] tracking-[-0.045em] sm:text-5xl"
+    >
+      Calendar
+    </h1>
+
+    <div class="flex items-center gap-1" aria-label="Calendar actions">
+      <button type="button" class="calendar-action" aria-label="Favorite calendar">
+        <svg lucideStar class="size-5" aria-hidden="true"></svg>
+      </button>
+      <button type="button" class="calendar-action" aria-label="Delete calendar">
+        <svg lucideTrash class="size-5" aria-hidden="true"></svg>
+      </button>
+      <button type="button" class="calendar-action" aria-label="More calendar options">
+        <svg lucideEllipsisVertical class="size-5" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mt-6 border-t border-slate-200 pt-6">
+    <div class="mx-auto flex max-w-md items-center justify-between gap-5">
+      <button
+        type="button"
+        class="calendar-navigation"
+        aria-label="Previous month"
+        (click)="showPreviousMonth()"
+      >
+        <svg lucideChevronLeft class="size-6" aria-hidden="true"></svg>
+      </button>
+
+      <h2 class="text-center text-2xl font-[700] tracking-[-0.03em] sm:text-3xl">
+        {{ monthTitle() }}
+      </h2>
+
+      <button
+        type="button"
+        class="calendar-navigation"
+        aria-label="Next month"
+        (click)="showNextMonth()"
+      >
+        <svg lucideChevronRight class="size-6" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </div>
+
+  @if (state().loading) {
+    <div
+      class="mt-7 h-[620px] animate-pulse rounded-2xl bg-slate-100"
+      aria-label="Loading calendar"
+    ></div>
+  } @else if (state().error) {
+    <div
+      class="mt-7 rounded-xl border border-rose-200 bg-rose-50
+             px-5 py-4 text-sm text-rose-800"
+      role="alert"
+    >
+      Calendar events could not be loaded.
+    </div>
+  } @else {
+    <div class="mt-7 overflow-x-auto pb-2">
+      <div class="min-w-[720px]">
+        <full-calendar
+          #calendar
+          [options]="calendarOptions"
+          [events]="events()"
+        >
+          <ng-template #eventContent let-arg>
+            <div class="calendar-event-content">
+              <span
+                class="calendar-event-dot"
+                [style.background-color]="arg.event.extendedProps['color']"
+                aria-hidden="true"
+              ></span>
+              <span class="truncate">{{ arg.event.title }}</span>
+            </div>
+          </ng-template>
+        </full-calendar>
+      </div>
+    </div>
+  }
+</section>

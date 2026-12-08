@@ -1,0 +1,64 @@
+<header class="form-header">
+  <h2>Log in</h2>
+</header>
+
+<form class="auth-form" [formRoot]="loginForm">
+  <div class="field">
+    <label>
+      <span class="sr-only">Email</span>
+      <svg lucideMail aria-hidden="true"></svg>
+      <input
+        type="email"
+        [formField]="loginForm.email"
+        placeholder="Email"
+        autocomplete="username"
+      />
+      @if ( loginForm.email().touched() && loginForm.email().invalid() ) {
+      <p class="field-error" role="alert">{{ loginForm.email().errors()[0].message }}</p>
+      }
+    </label>
+  </div>
+
+  <div class="field">
+    <label>
+      <span class="sr-only">Password</span>
+      <svg lucideLockKeyhole aria-hidden="true"></svg>
+      <input
+        [type]="passwordVisible() ? 'text' : 'password'"
+        [formField]="loginForm.password"
+        placeholder="Password"
+        autocomplete="current-password"
+      />
+      @if ( loginForm.password().touched() && loginForm.password().invalid() ) {
+      <p class="field-error" role="alert">{{ loginForm.password().errors()[0].message }}</p>
+      }
+    </label>
+    <button
+      type="button"
+      class="password-toggle"
+      [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+      (click)="togglePasswordVisibility()"
+    >
+      <svg lucideEye aria-hidden="true"></svg>
+    </button>
+  </div>
+
+  <button type="submit" [disabled]="loginForm().submitting()" class="submit-button">
+    @if (loginForm().submitting()) {
+    <mat-spinner [diameter]="20" aria-label="Logging in" />
+    <span class="sr-only">Logging in...</span>
+    } @else { Log in }
+  </button>
+</form>
+
+<div class="divider" aria-hidden="true">or</div>
+
+<button type="button" class="google-button" (click)="loginWithGoogle()">
+  <img src="/icons/google.svg" alt="" width="24" height="24" />
+  Log in with Google
+</button>
+
+<p class="form-switch">
+  Need an account?
+  <button type="button" (click)="openRegister()">Register</button>
+</p>

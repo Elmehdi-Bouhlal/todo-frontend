@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.toast-close {
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-radius: 6px;
+  padding: 3px 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 150ms, color 150ms;
+}
+
+.toast-close:hover {
+  background: #ffffff;
+  color: #111827;
+}
+
+.toast-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

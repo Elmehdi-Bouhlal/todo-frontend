@@ -1,0 +1,13 @@
+{
+  "events": [
+    { "id": "team-sync", "title": "Team sync", "date": "2022-03-03", "color": "#12c7d4" },
+    { "id": "plan-trip", "title": "Plan trip", "date": "2022-03-05", "color": "#ffd400" },
+    { "id": "renew-license", "title": "Renew license", "date": "2022-03-07", "color": "#ff5b67" },
+    { "id": "design-review", "title": "Design review", "date": "2022-03-11", "color": "#12c7d4" },
+    { "id": "guest-post", "title": "Guest post", "date": "2022-03-15", "color": "#ffd400" },
+    { "id": "consult-accountant", "title": "Consult accountant", "date": "2022-03-22", "color": "#12c7d4" },
+    { "id": "print-card", "title": "Print card", "date": "2022-03-22", "color": "#ff5b67" },
+    { "id": "marketing-plan", "title": "Marketing plan", "date": "2022-03-25", "color": "#ffd400" },
+    { "id": "sprint-plan", "title": "Sprint plan", "date": "2022-03-30", "color": "#12c7d4" }
+  ]
+}

@@ -1,0 +1,50 @@
+<section
+  aria-label="Community highlights"
+  class="mt-28 flex w-full max-w-[700px]
+         items-center gap-3"
+  (mouseenter)="setPointerPaused(true)"
+  (mouseleave)="setPointerPaused(false)"
+  (focusin)="setFocusPaused(true)"
+  (focusout)="setFocusPaused(false)"
+>
+  <div
+    class="grid min-w-0 flex-1 grid-cols-1 gap-3
+           sm:grid-cols-[1.9fr_1fr]"
+    aria-live="off"
+  >
+    <app-hero-widget-card
+      class="min-w-0"
+      [widget]="activeWidget()"
+    />
+
+    <app-hero-widget-card
+      class="hidden min-w-0 sm:block"
+      [widget]="previewWidget()"
+      [compact]="true"
+    />
+  </div>
+
+  <nav
+    aria-label="Choose a community highlight"
+    class="liquid-glass flex shrink-0 flex-col
+           items-center gap-2 rounded-full p-2"
+  >
+    @for (widget of widgets; track widget.id; let index = $index) {
+      <button
+        type="button"
+        class="h-2 w-2 rounded-full transition-all
+               duration-300 focus-visible:outline-2
+               focus-visible:outline-offset-2
+               focus-visible:outline-slate-900"
+        [class.h-6]="activeIndex() === index"
+        [class.bg-slate-900]="activeIndex() === index"
+        [class.bg-white/80]="activeIndex() !== index"
+        [attr.aria-current]="
+          activeIndex() === index ? 'true' : null
+        "
+        [attr.aria-label]="'Show ' + widget.title"
+        (click)="selectWidget(index)"
+      ></button>
+    }
+  </nav>
+</section>

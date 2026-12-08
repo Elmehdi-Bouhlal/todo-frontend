@@ -1,0 +1,35 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import { firstValueFrom } from 'rxjs';
+
+import { AuthService } from '../../features/auth/data-access/auth.service';
+import type { AuthUser } from '../../features/auth/models/user.model';
+import type { AuthStatus } from './auth-session.model';
+
+@Injectable({ providedIn: 'root' })
+export class AuthSessionService {
+  private readonly authService = inject(AuthService);
+
+  readonly user = signal<AuthUser | null>(null);
+  readonly status = signal<AuthStatus>('checking');
+
+  readonly isAuthenticated = computed(() => this.status() === 'authenticated');
+
+  async refresh(): Promise<void> {
+    this.status.set('checking');
+
+    try {
+      const user = await firstValueFrom(this.authService.getCurrentUser());
+
+      this.user.set(user);
+      this.status.set(user ? 'authenticated' : 'guest');
+    } catch (error) {
+      const isUnauthenticated =
+        CombinedGraphQLErrors.is(error) &&
+        error.errors.some((e) => e.extensions?.['code'] === 'UNAUTHENTICATED');
+
+      this.user.set(null);
+      this.status.set(isUnauthenticated ? 'guest' : 'error');
+    }
+  }
+}

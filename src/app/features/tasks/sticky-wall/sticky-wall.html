@@ -1,0 +1,131 @@
+
+<section
+  class="min-h-svh w-full bg-white px-4 py-5 text-slate-950
+         sm:px-6 sm:py-6 lg:px-7"
+  aria-labelledby="sticky-wall-title"
+>
+  <header class="flex items-center justify-between gap-4">
+    <h1
+      id="sticky-wall-title"
+      class="text-3xl font-[700] tracking-[-0.045em] sm:text-5xl"
+    >
+      Sticky Wall
+    </h1>
+
+    <div class="flex shrink-0 items-center gap-2" aria-label="Sticky wall view">
+      <button
+        type="button"
+        class="sticky-view-button flex size-11 items-center justify-center
+               rounded-xl border border-slate-200 bg-white text-slate-700
+               transition-colors hover:bg-slate-50 focus-visible:outline-2
+               focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        [attr.data-active]="selectedView() === 'grid'"
+        [attr.aria-pressed]="selectedView() === 'grid'"
+        aria-label="Grid view"
+        (click)="selectView('grid')"
+      >
+        <svg lucideLayoutGrid class="size-5" aria-hidden="true"></svg>
+      </button>
+      <button
+        type="button"
+        class="sticky-view-button flex size-11 items-center justify-center
+               rounded-xl border border-slate-200 bg-white text-slate-700
+               transition-colors hover:bg-slate-50 focus-visible:outline-2
+               focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        [attr.data-active]="selectedView() === 'list'"
+        [attr.aria-pressed]="selectedView() === 'list'"
+        aria-label="List view"
+        (click)="selectView('list')"
+      >
+        <svg lucideList class="size-5" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
+
+  <label
+    class="mt-7 flex h-12 w-full items-center gap-3 rounded-xl border
+           border-slate-200 bg-white px-4 text-slate-500 shadow-sm
+           transition-colors focus-within:border-slate-400"
+  >
+    <span class="sr-only">Search sticky notes</span>
+    <svg lucideSearch class="size-5 shrink-0" aria-hidden="true"></svg>
+    <input
+      type="search"
+      class="min-w-0 flex-1 bg-transparent text-sm text-slate-950
+             outline-none placeholder:text-slate-500 sm:text-base"
+      placeholder="Search notes..."
+      autocomplete="off"
+      [value]="searchQuery()"
+      (input)="updateSearch($event)"
+    />
+  </label>
+
+  @let filteredNotes = notes | stickyNoteSearch: searchQuery();
+
+  @if (filteredNotes.length) {
+    <div
+      class="mt-12 grid gap-x-3 gap-y-8 sm:gap-x-4 sm:gap-y-9 lg:gap-5"
+      [class.grid-cols-2]="selectedView() === 'grid'"
+      [class.lg:grid-cols-4]="selectedView() === 'grid'"
+      [class.grid-cols-1]="selectedView() === 'list'"
+    >
+      @for (note of filteredNotes; track note.id) {
+        <article
+          class="sticky-note relative overflow-visible rounded-2xl"
+          [class.sticky-note-list]="selectedView() === 'list'"
+          [attr.data-theme]="note.theme"
+        >
+          <app-sticky-note-pin
+            class="sticky-note-pin"
+            [theme]="note.theme"
+          />
+          <button
+            type="button"
+            class="absolute inset-0 z-[3] rounded-2xl
+                   focus-visible:outline-2 focus-visible:outline-offset-4
+                   focus-visible:outline-slate-900"
+            [attr.aria-label]="'Open ' + note.title"
+            (click)="openNote(note)"
+          ></button>
+          <h2 class="text-base font-[700] leading-tight tracking-[-0.025em] sm:text-lg">
+            {{ note.title }}
+          </h2>
+          <p class="mt-2 text-xs leading-[1.55] sm:text-sm sm:leading-[1.55]">
+            {{ note.content }}
+          </p>
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="mt-16 text-center text-sm text-slate-500">
+      No sticky notes match your search.
+    </p>
+  }
+</section>
+
+<app-slide-over
+  [open]="selectedNote() !== null"
+  [title]="selectedNote()?.title ?? 'Sticky note'"
+  ariaLabel="Sticky note details"
+  (closed)="closeNote()"
+>
+  @if (selectedNote(); as note) {
+    <div class="space-y-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+          Note
+        </p>
+        <p class="mt-2 text-base leading-7 text-slate-700">
+          {{ note.content }}
+        </p>
+      </div>
+
+      <div class="border-t border-slate-200 pt-5">
+        <p class="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+          Color
+        </p>
+        <p class="mt-2 capitalize text-slate-700">{{ note.theme }}</p>
+      </div>
+    </div>
+  }
+</app-slide-over>

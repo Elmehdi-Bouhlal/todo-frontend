@@ -1,0 +1,165 @@
+<section
+  data-review-section
+  aria-labelledby="review-title"
+  class="relative z-20 h-[320svh] bg-white"
+>
+  <h2 id="review-title" class="sr-only">
+    Explore the Trido dashboard
+  </h2>
+
+  <div
+    class="sticky top-[74px] h-[calc(100svh-74px)]"
+  >
+    <div
+      class="site-container relative h-full pt-8 sm:pt-10"
+    >
+      <div
+        class="review-stage relative will-change-transform
+               transition-transform duration-75 ease-out"
+        [style.transform]="
+          'translate3d(0, ' + dashboardOffset() + 'px, 0)'
+        "
+      >
+        @for (slide of slides; track slide.id; let index = $index) {
+          <img
+            [src]="slide.src"
+            [alt]="slide.alt"
+            class="review-slide absolute inset-0 size-full
+                   rounded-xl object-cover
+                   shadow-[0_28px_80px_rgb(0_0_0_/_22%)]
+                   ring-1 ring-black/10
+                   transition-[clip-path,transform]
+                   duration-100 ease-linear"
+            [style.z-index]="index + 1"
+            [style.clip-path]="
+              'inset(' +
+              (1 - slideReveals()[index]) * 100 +
+              '% 0 0 0)'
+            "
+            [style.transform]="getSlideTransform(slide, index)"
+            [attr.aria-hidden]="activeSlideIndex() !== index"
+            width="1448"
+            height="1086"
+            decoding="async"
+          />
+        }
+
+        <div
+          class="review-annotations pointer-events-none
+                 absolute inset-0 z-20 hidden
+                 transition-[opacity,transform] duration-500
+                 xl:block"
+          [class.opacity-100]="annotationsVisible()"
+          [class.translate-y-0]="annotationsVisible()"
+          [class.opacity-0]="!annotationsVisible()"
+          [class.translate-y-4]="!annotationsVisible()"
+          aria-hidden="true"
+        >
+          <div
+            class="absolute left-4 top-[18%]
+                   flex items-center gap-2"
+          >
+            <span
+              class="liquid-glass w-36 rounded-xl px-3 py-2
+                     text-xs font-medium text-slate-900"
+            >
+              {{ activeSlide().annotations.navigation }}
+            </span>
+            <svg
+              class="h-16 w-20 text-slate-900"
+              viewBox="0 0 80 64"
+              fill="none"
+            >
+              <path
+                d="M3 52C22 12 44 9 72 24M60 13L73 24L58 31"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div
+            class="absolute left-[35%] top-[48%]
+                   flex flex-col items-center gap-1"
+          >
+            <svg
+              class="h-16 w-20 text-slate-900"
+              viewBox="0 0 80 64"
+              fill="none"
+            >
+              <path
+                d="M9 57C17 29 35 17 68 9M56 4L69 9L62 22"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span
+              class="liquid-glass w-40 rounded-xl px-3 py-2
+                     text-center text-xs font-medium
+                     text-slate-900"
+            >
+              {{ activeSlide().annotations.primary }}
+            </span>
+          </div>
+
+          <div
+            class="absolute right-4 top-[25%]
+                   flex items-center gap-2"
+          >
+            <svg
+              class="h-16 w-20 text-slate-900"
+              viewBox="0 0 80 64"
+              fill="none"
+            >
+              <path
+                d="M77 52C58 12 36 9 8 24M20 13L7 24L22 31"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span
+              class="liquid-glass w-36 rounded-xl px-3 py-2
+                     text-xs font-medium text-slate-900"
+            >
+              {{ activeSlide().annotations.details }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="liquid-glass absolute bottom-4 left-1/2
+               z-30 flex w-[min(90%,520px)]
+               -translate-x-1/2 items-center gap-4
+               rounded-2xl px-4 py-3 text-left
+               text-slate-900 shadow-lg"
+        aria-live="polite"
+      >
+        <span
+          class="flex size-9 shrink-0 items-center
+                 justify-center rounded-full bg-slate-900
+                 text-xs font-bold text-white"
+        >
+          {{ activeSlide().step }}
+        </span>
+        <span class="min-w-0">
+          <strong class="block text-sm font-semibold">
+            {{ activeSlide().title }}
+          </strong>
+          <span
+            class="mt-0.5 hidden text-xs text-slate-700
+                   sm:block"
+          >
+            {{ activeSlide().description }}
+          </span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

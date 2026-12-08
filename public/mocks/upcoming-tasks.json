@@ -1,0 +1,191 @@
+{
+  "groups": [
+    {
+      "id": "tomorrow",
+      "title": "Tomorrow",
+      "dateLabel": "Thu, Mar 7",
+      "tasks": [
+        {
+          "id": "team-meeting",
+          "title": "Team meeting",
+          "completed": false,
+          "description": "",
+          "dueDate": "2022-03-07",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "prepare-agenda", "title": "Prepare agenda", "completed": false },
+            { "id": "share-meeting-notes", "title": "Share meeting notes", "completed": false }
+          ],
+          "dueInDays": 1,
+          "list": {
+            "id": "work",
+            "label": "Work",
+            "color": "#12c7d4"
+          }
+        },
+        {
+          "id": "finalize-project-proposal",
+          "title": "Finalize project proposal",
+          "completed": false,
+          "description": "Review the final scope and prepare the proposal for delivery.",
+          "dueDate": "2022-03-07",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "review-scope", "title": "Review project scope", "completed": false },
+            { "id": "send-proposal", "title": "Send proposal", "completed": false }
+          ],
+          "dueInDays": 1,
+          "list": {
+            "id": "personal",
+            "label": "Personal",
+            "color": "#ff5b67"
+          }
+        }
+      ]
+    },
+    {
+      "id": "this-week",
+      "title": "This Week",
+      "dateLabel": "Mar 8 – Mar 14",
+      "tasks": [
+        {
+          "id": "review-design-feedback",
+          "title": "Review design feedback",
+          "completed": false,
+          "description": "Organize the latest design feedback before the review session.",
+          "dueDate": "2022-03-09",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "collect-comments", "title": "Collect comments", "completed": false }
+          ],
+          "dueInDays": 3,
+          "list": {
+            "id": "work",
+            "label": "Work",
+            "color": "#12c7d4"
+          }
+        },
+        {
+          "id": "prepare-presentation",
+          "title": "Prepare presentation",
+          "completed": false,
+          "description": "Prepare the slides and supporting material for the team presentation.",
+          "dueDate": "2022-03-11",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "draft-slides", "title": "Draft slides", "completed": false },
+            { "id": "review-deck", "title": "Review the deck", "completed": false }
+          ],
+          "dueInDays": 5,
+          "list": {
+            "id": "work",
+            "label": "Work",
+            "color": "#12c7d4"
+          }
+        },
+        {
+          "id": "buy-office-supplies",
+          "title": "Buy office supplies",
+          "completed": false,
+          "description": "Restock the office supplies needed for the next month.",
+          "dueDate": "2022-03-13",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "check-inventory", "title": "Check inventory", "completed": false }
+          ],
+          "dueInDays": 7,
+          "list": {
+            "id": "list-1",
+            "label": "List 1",
+            "color": "#ffd400"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-week",
+      "title": "Next Week",
+      "dateLabel": "Mar 15 – Mar 21",
+      "tasks": [
+        {
+          "id": "schedule-client-call",
+          "title": "Schedule client call",
+          "completed": false,
+          "description": "Find a suitable time and send the client a meeting invitation.",
+          "dueDate": "2022-03-15",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "confirm-availability", "title": "Confirm availability", "completed": false }
+          ],
+          "dueInDays": 9,
+          "list": {
+            "id": "work",
+            "label": "Work",
+            "color": "#12c7d4"
+          }
+        },
+        {
+          "id": "update-project-roadmap",
+          "title": "Update project roadmap",
+          "completed": false,
+          "description": "Update the roadmap with the latest milestones and delivery dates.",
+          "dueDate": "2022-03-17",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "review-milestones", "title": "Review milestones", "completed": false }
+          ],
+          "dueInDays": 11,
+          "list": {
+            "id": "work",
+            "label": "Work",
+            "color": "#12c7d4"
+          }
+        },
+        {
+          "id": "send-monthly-report",
+          "title": "Send monthly report",
+          "completed": false,
+          "description": "Complete and send the monthly project report.",
+          "dueDate": "2022-03-19",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "verify-report", "title": "Verify report figures", "completed": false }
+          ],
+          "dueInDays": 13,
+          "list": {
+            "id": "personal",
+            "label": "Personal",
+            "color": "#ff5b67"
+          }
+        },
+        {
+          "id": "plan-team-building-event",
+          "title": "Plan team building event",
+          "completed": false,
+          "description": "Choose the activity and confirm the team building schedule.",
+          "dueDate": "2022-03-21",
+          "favorite": false,
+          "tags": [{ "id": "tag-1", "label": "Tag 1" }],
+          "subtasks": [
+            { "id": "choose-activity", "title": "Choose an activity", "completed": false },
+            { "id": "confirm-venue", "title": "Confirm the venue", "completed": false }
+          ],
+          "dueInDays": 16,
+          "list": {
+            "id": "list-1",
+            "label": "List 1",
+            "color": "#ffd400"
+          }
+        }
+      ]
+    }
+  ]
+}

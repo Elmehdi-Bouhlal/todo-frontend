@@ -1,0 +1,155 @@
+<header
+  class="navbar-shell"
+  [class.liquid-glass]="scrolled()"
+>
+  <div
+    class="site-container flex min-h-[74px]
+           items-center justify-between gap-6"
+  >
+    <a
+      routerLink="/"
+      class="inline-flex shrink-0 items-center gap-2.5"
+      aria-label="Kaizen home"
+      (click)="closeMobile()"
+    >
+      <span
+        class="flex size-8 items-center justify-center
+               rounded-md bg-slate-900 text-xl
+               font-black text-white"
+        aria-hidden="true"
+      >
+        K
+      </span>
+
+      <span
+        class="text-[22px] font-medium tracking-tight
+               text-slate-900"
+      >
+        Kaizen
+      </span>
+    </a>
+
+    <nav
+      id="primary-navigation"
+      aria-label="Primary navigation"
+      [class.hidden]="!mobileOpen()"
+      (keydown.escape)="closeMobile()"
+      class="navbar-menu liquid-glass
+             absolute inset-x-0 top-full z-50
+             rounded-b-xl p-4 shadow-lg
+             lg:static lg:flex lg:flex-1
+             lg:justify-center lg:rounded-none
+             lg:bg-transparent lg:p-0 lg:shadow-none"
+    >
+      <ul
+        class="flex flex-col gap-1
+               lg:flex-row lg:items-center lg:gap-3"
+      >
+        @for (item of navItems; track item.label) {
+          <li>
+            @if (item.children) {
+              <!-- Dropdown -->
+              <details #dropdown class="group relative">
+                <summary
+                  class="navbar-link navbar-summary"
+                >
+                  <span>{{ item.label }}</span>
+
+                  <svg
+                    lucideChevronDown
+                    class="size-3 transition-transform
+                           duration-200
+                           group-open:rotate-180"
+                    aria-hidden="true"
+                  ></svg>
+                </summary>
+
+                <ul
+                  class="mt-1 rounded-lg border
+                         border-black/10 bg-white p-1.5
+                         shadow-sm
+                         lg:absolute lg:left-0 lg:top-full
+                         lg:z-50 lg:mt-2 lg:w-56
+                         lg:rounded-xl lg:shadow-xl"
+                >
+                  @for (
+                    child of item.children;
+                    track child.path
+                    ) {
+                    <li>
+                      <a
+                        [routerLink]="child.path"
+                        routerLinkActive="navbar-link-active"
+                        ariaCurrentWhenActive="page"
+                        class="navbar-dropdown-link"
+                        (click)="
+                          dropdown.open = false;
+                          closeMobile()
+                        "
+                      >
+                        {{ child.label }}
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </details>
+            } @else {
+              <!-- Normal navigation link -->
+              <a
+                [routerLink]="item.path"
+                routerLinkActive="navbar-link-active"
+                ariaCurrentWhenActive="page"
+                class="navbar-link"
+                (click)="closeMobile()"
+              >
+                {{ item.label }}
+              </a>
+            }
+          </li>
+        }
+
+        <li class="pt-2 sm:hidden">
+          <a
+            routerLink="/dashboard"
+            class="navbar-cta w-full"
+            (click)="closeMobile()"
+          >
+            Get started
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-3">
+      <a
+        routerLink="/dashboard"
+        class="navbar-cta hidden sm:inline-flex"
+      >
+        Get started
+      </a>
+
+      <button
+        type="button"
+        class="inline-flex size-10 items-center
+               justify-center rounded-lg
+               text-slate-900
+               hover:bg-black/5
+               focus-visible:outline-2
+               focus-visible:outline-offset-2
+               lg:hidden"
+        [attr.aria-expanded]="mobileOpen()"
+        [attr.aria-label]="
+          mobileOpen() ? 'Close menu' : 'Open menu'
+        "
+        aria-controls="primary-navigation"
+        (click)="toggleMobile()"
+      >
+        @if (mobileOpen()) {
+          <svg lucideX class="size-6" aria-hidden="true"></svg>
+        } @else {
+          <svg lucideMenu class="size-6" aria-hidden="true"></svg>
+        }
+      </button>
+    </div>
+  </div>
+</header>

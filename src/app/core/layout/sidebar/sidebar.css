@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  flex: none;
+  width: fit-content;
+}
+
+@media (max-width: 1023px) {
+  :host {
+    position: relative;
+    z-index: 40;
+    width: 84px;
+    min-width: 84px;
+  }
+
+  .dashboard-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 40;
+  }
+
+  :host.sidebar-is-expanded .dashboard-sidebar {
+    box-shadow: 12px 0 28px rgb(15 23 42 / 14%);
+  }
+}
+
+.sidebar-scrollbar {
+  scrollbar-color: rgb(148 163 184 / 65%) transparent;
+  scrollbar-width: thin;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(148 163 184 / 65%);
+}
