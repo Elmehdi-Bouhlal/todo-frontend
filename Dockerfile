@@ -18,6 +18,6 @@ FROM nginx:stable-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-COPY --from=build /app/dist/PROJECT_NAME/browser/ /usr/share/nginx/html/
+COPY --from=build /app/dist/to-do/browser/ /usr/share/nginx/html/
 
 EXPOSE 80
