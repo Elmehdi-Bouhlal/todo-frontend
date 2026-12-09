@@ -1,27 +1,24 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpXsrfTokenExtractor } from '@angular/common/http';
+
 import { inject, Injectable } from '@angular/core';
-import { finalize, map, Observable, of, shareReplay, tap } from 'rxjs';
+
+import { finalize, map, Observable, of, shareReplay } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-
-interface CsrfResponse {
-  success: boolean;
-  csrfToken: string;
-}
 
 @Injectable({ providedIn: 'root' })
 export class CsrfService {
   private readonly http = inject(HttpClient);
+  private readonly xsrf = inject(HttpXsrfTokenExtractor);
 
-  private token: string | null = null;
   private pendingRequest$: Observable<void> | null = null;
 
   getToken(): string | null {
-    return this.token;
+    return this.xsrf.getToken();
   }
 
   initialize(): Observable<void> {
-    if (this.token) {
+    if (this.getToken()) {
       return of(void 0);
     }
 
@@ -34,17 +31,10 @@ export class CsrfService {
     }
 
     this.pendingRequest$ = this.http
-      .get<CsrfResponse>(`${environment.backend}/csrf/`, {
+      .get(`${environment.backend}/csrf/`, {
         withCredentials: true,
       })
       .pipe(
-        tap((response) => {
-          if (!response.csrfToken) {
-            throw new Error('CSRF token missing from backend response');
-          }
-
-          this.token = response.csrfToken;
-        }),
         map(() => void 0),
         finalize(() => {
           this.pendingRequest$ = null;
