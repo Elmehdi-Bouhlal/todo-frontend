@@ -15,42 +15,39 @@ export const csrfRecoveryInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  const token = csrfService.getToken();
+  const sendRequest = () => {
+    const token = csrfService.getToken();
 
-  const request = req.clone({
-    withCredentials: true,
-    ...(token ? { setHeaders: { 'X-CSRFToken': token } } : {}),
-  });
+    if (!token) {
+      return throwError(() => new Error('CSRF token is missing'));
+    }
 
-  return next(request).pipe(
-    catchError((error: unknown) => {
-      const isCsrfError =
-        error instanceof HttpErrorResponse &&
-        error.status === 403 &&
-        error.error?.code === 'CSRF_FAILED';
+    return next(
+      req.clone({
+        withCredentials: true,
+        setHeaders: {
+          'X-CSRFToken': token,
+        },
+      }),
+    );
+  };
 
-      if (!isCsrfError) {
-        return throwError(() => error);
-      }
+  return csrfService.initialize().pipe(
+    switchMap(() =>
+      sendRequest().pipe(
+        catchError((error: unknown) => {
+          const isCsrfError =
+            error instanceof HttpErrorResponse &&
+            error.status === 403 &&
+            error.error?.code === 'CSRF_FAILED';
 
-      return csrfService.refresh().pipe(
-        switchMap(() => {
-          const freshToken = csrfService.getToken();
-
-          if (!freshToken) {
+          if (!isCsrfError) {
             return throwError(() => error);
           }
 
-          return next(
-            req.clone({
-              withCredentials: true,
-              setHeaders: {
-                'X-CSRFToken': freshToken,
-              },
-            }),
-          );
+          return csrfService.refresh().pipe(switchMap(() => sendRequest()));
         }),
-      );
-    }),
+      ),
+    ),
   );
 };

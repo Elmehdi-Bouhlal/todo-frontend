@@ -1,15 +1,21 @@
-import { HttpClient, HttpXsrfTokenExtractor } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable, of } from 'rxjs';
+import { map, Observable, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+
+interface CsrfResponse {
+  success: boolean;
+  csrfToken: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class CsrfService {
   private readonly http = inject(HttpClient);
-  private readonly xsrf = inject(HttpXsrfTokenExtractor);
+
+  private token: string | null = null;
 
   getToken(): string | null {
-    return this.xsrf.getToken();
+    return this.token;
   }
 
   initialize(): Observable<void> {
@@ -22,7 +28,14 @@ export class CsrfService {
 
   refresh(): Observable<void> {
     return this.http
-      .get(`${environment.backend}/csrf/`, { withCredentials: true })
-      .pipe(map(() => void 0));
+      .get<CsrfResponse>(`${environment.backend}/csrf/`, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap((response) => {
+          this.token = response.csrfToken;
+        }),
+        map(() => void 0),
+      );
   }
 }
