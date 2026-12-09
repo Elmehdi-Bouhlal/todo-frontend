@@ -37,13 +37,24 @@ export class AuthSessionService {
   }
 
   async signIn(input: LoginInput): Promise<void> {
-    const user = await firstValueFrom(
-      this.authService.login(input)
-    );
-  
+    const user = await firstValueFrom(this.authService.login(input));
+
     await this.apollo.client.clearStore();
-  
+
     this.user.set(user);
     this.status.set('authenticated');
+  }
+
+  async logout(): Promise<void> {
+    const success = await firstValueFrom(this.authService.logout());
+
+    if (!success) {
+      throw new Error('Logout failed.');
+    }
+
+    this.user.set(null);
+    this.status.set('guest');
+
+    await this.apollo.client.clearStore();
   }
 }

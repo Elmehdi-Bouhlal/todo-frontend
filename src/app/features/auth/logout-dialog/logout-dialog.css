@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+}
+
+.dialog-header {
+  text-align: center;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.dialog-header p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.dialog-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.dialog-actions svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
+.sign-out-button {
+  border: 1px solid #202020;
+  background: #202020;
+  color: #fff;
+}
+
+.sign-out-button:hover {
+  background: #363636;
+}
+
+.cancel-button {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+}
+
+.cancel-button:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.dialog-actions button:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}

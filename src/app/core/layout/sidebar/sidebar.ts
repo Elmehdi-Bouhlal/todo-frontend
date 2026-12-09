@@ -19,6 +19,7 @@ import {
 } from './sidebar.config';
 import { SidebarSearchPipe } from './sidebar-search.pipe';
 import { AuthDialogState } from '../../../features/auth/auth-dialog/auth-dialog.state';
+import { LogoutDialog } from '../../../features/auth/logout-dialog/logout-dialog';
 
 @Component({
   imports: [
@@ -33,7 +34,7 @@ import { AuthDialogState } from '../../../features/auth/auth-dialog/auth-dialog.
     LucideTags,
     SidebarSearchPipe,
     AuthButtonSkeleton,
-    JsonPipe
+    LogoutDialog
   ],
   selector: 'app-sidebar',
   styleUrl: './sidebar.css',
@@ -53,6 +54,7 @@ export class Sidebar {
   protected readonly activeListId = signal<string | null>(null);
   protected readonly collapsed = signal(false);
   protected readonly searchQuery = signal('');
+  protected readonly logoutDialogOpen = signal(false);
   protected readonly actionItems = computed(() =>
     getSidebarActionItems(this.authSession.isAuthenticated()),
   );
@@ -64,7 +66,7 @@ export class Sidebar {
         break;
   
       case 'sign-out':
-        console.log('debugging')
+        this.logoutDialogOpen.set(true)
         break;
     }
   }

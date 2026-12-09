@@ -1,0 +1,22 @@
+<app-auth-dialog [(open)]="open" ariaLabel="Sign out">
+  <header class="dialog-header">
+    <h2>Sign out?</h2>
+    <p>Are you sure you want to sign out of your account?</p>
+  </header>
+
+  <div class="dialog-actions">
+    <button type="button" class="cancel-button" [disabled]="loading()" (click)="open.set(false)">
+      <svg lucideX aria-hidden="true"></svg>
+      Cancel
+    </button>
+
+    <button type="button" class="sign-out-button" [disabled]="loading()" (click)="logout()">
+      @if (loading()) {
+      <app-loading-spinner label="Signing out" color="#ffffff" />
+      <span>Signing out...</span>
+      } @else {
+      <svg lucideLogOut aria-hidden="true"></svg>
+      Sign out }
+    </button>
+  </div>
+</app-auth-dialog>
