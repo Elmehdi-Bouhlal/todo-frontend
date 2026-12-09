@@ -112,6 +112,9 @@
 }
 
 .submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 8px;
   border: 1px solid #202020;
   background: #202020;
