@@ -1,4 +1,4 @@
-import { NgClass } from '@angular/common';
+import { JsonPipe, NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
@@ -18,6 +18,7 @@ import {
   SIDEBAR_TASK_ITEMS,
 } from './sidebar.config';
 import { SidebarSearchPipe } from './sidebar-search.pipe';
+import { AuthDialogState } from '../../../features/auth/auth-dialog/auth-dialog.state';
 
 @Component({
   imports: [
@@ -32,6 +33,7 @@ import { SidebarSearchPipe } from './sidebar-search.pipe';
     LucideTags,
     SidebarSearchPipe,
     AuthButtonSkeleton,
+    JsonPipe
   ],
   selector: 'app-sidebar',
   styleUrl: './sidebar.css',
@@ -44,6 +46,7 @@ import { SidebarSearchPipe } from './sidebar-search.pipe';
 })
 export class Sidebar {
   protected readonly authSession = inject(AuthSessionService);
+  protected readonly authDialogService = inject(AuthDialogState)
   protected readonly taskItems = SIDEBAR_TASK_ITEMS;
   protected readonly listItems = SIDEBAR_LIST_ITEMS;
   protected readonly tagItems = SIDEBAR_TAG_ITEMS;
@@ -53,6 +56,18 @@ export class Sidebar {
   protected readonly actionItems = computed(() =>
     getSidebarActionItems(this.authSession.isAuthenticated()),
   );
+
+  protected handleAction(id: string): void {
+    switch (id) {
+      case 'sign-in':
+        this.authDialogService.show('login');
+        break;
+  
+      case 'sign-out':
+        console.log('debugging')
+        break;
+    }
+  }
 
   protected toggleCollapsed(): void {
     this.collapsed.update((collapsed) => !collapsed);

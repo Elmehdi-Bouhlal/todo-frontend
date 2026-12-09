@@ -9,7 +9,10 @@
 <app-auth-dialog [(open)]="authDialog.open">
   @if (authDialog.open()) {
     @if (authDialog.form() === 'login') {
-      <app-login-form (registerRequested)="authDialog.show('register')" />
+      <app-login-form 
+        (registerRequested)="authDialog.show('register')"
+        (loginSucceeded)="authDialog.open.set(false)"
+      />
     } @else {
       <app-register-form (loginRequested)="authDialog.show('login')" />
     }

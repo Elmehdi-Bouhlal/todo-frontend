@@ -122,6 +122,13 @@
   background: #363636;
 }
 
+.submit-button:disabled {
+  background: #404040;
+  border-color: #404040;
+  color: #d1d5db;
+  cursor: not-allowed;
+}
+
 .submit-button:active,
 .google-button:active {
   transform: translateY(1px);

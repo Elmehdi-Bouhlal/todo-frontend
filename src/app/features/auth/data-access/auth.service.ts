@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Apollo } from 'apollo-angular';
 import { map, type Observable } from 'rxjs';
 
-import { LOGIN_MUTATION, REGISTER_MUTATION } from './auth.mutations';
+import { LOGIN_MUTATION, LOGOUT_MUTATION, REGISTER_MUTATION } from './auth.mutations';
 import type {
   RegisterInput,
   RegisterMutationResult,
@@ -48,6 +48,23 @@ export class AuthService {
           }
 
           return data.login;
+        }),
+      );
+  }
+
+  logout(): Observable<boolean> {
+    return this.apollo
+      .mutate<{ logout: boolean }>({
+        mutation: LOGOUT_MUTATION,
+        fetchPolicy: 'no-cache',
+      })
+      .pipe(
+        map(({ data }) => {
+          if (data?.logout == null) {
+            throw new Error('Logout response is missing.');
+          }
+
+          return data.logout;
         }),
       );
   }

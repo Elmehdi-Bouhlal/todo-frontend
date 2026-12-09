@@ -25,4 +25,5 @@ export interface SidebarActionItem {
   id: string;
   label: string;
   icon: LucideIconData;
+  path?: string;
 }

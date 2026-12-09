@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, inject, output, signal } from '@ang
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { LucideEye, LucideLockKeyhole, LucideMail } from '@lucide/angular';
-import { AuthService } from '../data-access/auth.service';
-import { firstValueFrom } from 'rxjs';
+import { NotificationService } from '../../../core/notifications/notification.service';
+import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
+import { AuthSessionService } from '../../../core/auth/auth-session.service';
 
 @Component({
   selector: 'app-login-form',
@@ -14,13 +15,16 @@ import { firstValueFrom } from 'rxjs';
     LucideLockKeyhole,
     LucideMail,
     MatProgressSpinnerModule,
+    LoadingSpinner,
   ],
   templateUrl: './login-form.html',
-  styleUrl: '../auth-form.css',
+  styleUrls: ['../auth-form.css', './login-form.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginForm {
-  private readonly authService = inject(AuthService);
+  private readonly authSession = inject(AuthSessionService);
+  private readonly notif = inject(NotificationService);
+  readonly loginSucceeded = output<void>();
   protected readonly passwordVisible = signal(false);
   readonly registerRequested = output<void>();
   protected readonly loginModel = signal({
@@ -39,9 +43,12 @@ export class LoginForm {
       submission: {
         action: async (form) => {
           try {
-            await firstValueFrom(this.authService.login(form().value()));
+            await this.authSession.signIn(form().value());
+            this.loginSucceeded.emit();
+            this.notif.success('Welcome back!');
             return;
           } catch {
+            this.notif.error('Unable to log in. Check your credentials');
             return {
               kind: 'serverError',
               message: 'Unable to log in. Check your credentials.',

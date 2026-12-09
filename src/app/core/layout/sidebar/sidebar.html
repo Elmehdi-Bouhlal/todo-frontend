@@ -172,29 +172,29 @@
     }
 
     <ul class="mt-auto space-y-1 border-t border-slate-200 pt-4">
-      <!--@for (item of actionItems; track item.id) {
-        <li>
-          @if (item.id === 'sign-out' && authSession.status() === 'checking') {
-            <app-auth-button-skeleton [collapsed]="collapsed()" />
-          } @else {
-            <button
-              type="button"
-              class="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
-              [class.justify-center]="collapsed()"
-              [attr.aria-label]="collapsed() ? item.label : null"
-            >
-              <svg
-                [lucideIcon]="item.icon"
-                class="size-[18px] shrink-0 text-slate-600"
-                aria-hidden="true"
-              ></svg>
-              @if (!collapsed()) {
-                <span>{{ item.label }}</span>
-              }
-            </button>
-          }
-        </li>
-      }-->
+      @for (item of actionItems(); track item.id) {
+      <li>
+        @if (item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="bg-slate-100"
+          class="flex items-center gap-3 rounded-xl p-3 cursor-pointer"
+        >
+          <svg [lucideIcon]="item.icon" aria-hidden="true"></svg>
+          @if (!collapsed()) { {{ item.label }} }
+        </a>
+        } @else {
+        <button
+          type="button"
+          (click)="handleAction(item.id)"
+          class="flex w-full items-center gap-3 rounded-xl p-3 cursor-pointer"
+        >
+          <svg [lucideIcon]="item.icon" aria-hidden="true"></svg>
+          @if (!collapsed()) { {{ item.label }} }
+        </button>
+        }
+      </li>
+      }
     </ul>
   </nav>
 </aside>

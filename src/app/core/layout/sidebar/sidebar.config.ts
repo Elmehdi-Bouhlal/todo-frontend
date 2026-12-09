@@ -6,6 +6,7 @@ import {
   LucideLogOut,
   LucideSettings,
   LucideStickyNote,
+  LucideUserRound,
 } from '@lucide/angular';
 import type {
   SidebarActionItem,
@@ -75,17 +76,28 @@ export function getSidebarActionItems(isAuthenticated: boolean): readonly Sideba
       id: 'settings',
       label: 'Settings',
       icon: LucideSettings.icon,
+      path: '/dashboard/settings',
     },
-    isAuthenticated
-      ? {
-          id: 'sign-out',
-          label: 'Sign out',
-          icon: LucideLogOut.icon,
-        }
-      : {
-          id: 'sign-in',
-          label: 'Sign in',
-          icon: LucideLogIn.icon,
-        },
+    ...(isAuthenticated
+      ? [
+          {
+            id: 'profile',
+            label: 'Profile',
+            icon: LucideUserRound.icon,
+            path: '/dashboard/profile',
+          },
+          {
+            id: 'sign-out',
+            label: 'Sign out',
+            icon: LucideLogOut.icon,
+          },
+        ]
+      : [
+          {
+            id: 'sign-in',
+            label: 'Sign in',
+            icon: LucideLogIn.icon,
+          },
+        ]),
   ];
 }

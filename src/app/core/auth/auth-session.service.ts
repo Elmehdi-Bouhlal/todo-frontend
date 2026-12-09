@@ -5,10 +5,13 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../features/auth/data-access/auth.service';
 import type { AuthUser } from '../../features/auth/models/user.model';
 import type { AuthStatus } from './auth-session.model';
+import { LoginInput } from '../../features/auth/models/register.model';
+import { Apollo } from 'apollo-angular';
 
 @Injectable({ providedIn: 'root' })
 export class AuthSessionService {
   private readonly authService = inject(AuthService);
+  private readonly apollo = inject(Apollo);
 
   readonly user = signal<AuthUser | null>(null);
   readonly status = signal<AuthStatus>('checking');
@@ -31,5 +34,16 @@ export class AuthSessionService {
       this.user.set(null);
       this.status.set(isUnauthenticated ? 'guest' : 'error');
     }
+  }
+
+  async signIn(input: LoginInput): Promise<void> {
+    const user = await firstValueFrom(
+      this.authService.login(input)
+    );
+  
+    await this.apollo.client.clearStore();
+  
+    this.user.set(user);
+    this.status.set('authenticated');
   }
 }

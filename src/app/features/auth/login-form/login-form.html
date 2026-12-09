@@ -43,10 +43,9 @@
     </button>
   </div>
 
-  <button type="submit" [disabled]="loginForm().submitting()" class="submit-button">
+  <button type="submit" class="submit-button" [disabled]="loginForm().submitting()">
     @if (loginForm().submitting()) {
-    <mat-spinner [diameter]="20" aria-label="Logging in" />
-    <span class="sr-only">Logging in...</span>
+    <app-loading-spinner label="Logging in" color="#ffffff" />
     } @else { Log in }
   </button>
 </form>
