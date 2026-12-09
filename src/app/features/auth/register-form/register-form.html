@@ -3,35 +3,66 @@
   <p>Register to get started</p>
 </header>
 
-<form class="auth-form" ngNativeValidate (ngSubmit)="register()">
+<form class="auth-form" [formRoot]="registerForm">
   <div class="field">
     <label>
       <span class="sr-only">Username</span>
+
       <svg lucideUserRound aria-hidden="true"></svg>
-      <input name="username" type="text" placeholder="Username" autocomplete="username" required />
+
+      <input
+        [formField]="registerForm.username"
+        type="text"
+        placeholder="Username"
+        autocomplete="username"
+      />
+
+      @if (registerForm.username().touched() && registerForm.username().invalid()) { @for (error of
+      registerForm.username().errors(); track $index) {
+      <p class="field-error" role="alert">{{ error.message }}</p>
+      } }
     </label>
   </div>
 
   <div class="field">
     <label>
       <span class="sr-only">Email</span>
+
       <svg lucideMail aria-hidden="true"></svg>
-      <input name="email" type="email" placeholder="Email" autocomplete="email" required />
+
+      <input
+        [formField]="registerForm.email"
+        type="email"
+        placeholder="Email"
+        autocomplete="email"
+      />
+
+      @if (registerForm.email().touched() && registerForm.email().invalid()) { @for (error of
+      registerForm.email().errors(); track $index) {
+      <p class="field-error" role="alert">{{ error.message }}</p>
+      } }
     </label>
   </div>
 
   <div class="field">
     <label>
       <span class="sr-only">Password</span>
+
       <svg lucideLockKeyhole aria-hidden="true"></svg>
+
       <input
-        name="password"
+        [formField]="registerForm.password"
         [type]="passwordVisible() ? 'text' : 'password'"
         placeholder="Password"
         autocomplete="new-password"
-        required
       />
+
+      @if (registerForm.password().touched() && registerForm.password().invalid()) { @for (error of
+      registerForm.password().errors(); track $index) {
+      <p class="field-error" role="alert">{{ error.message }}</p>
+      } }
     </label>
+
     <button
       type="button"
       class="password-toggle"
@@ -42,7 +73,15 @@
     </button>
   </div>
 
-  <button type="submit" class="submit-button">Register</button>
+  @for (error of registerForm().errors(); track $index) {
+  <p class="field-error" role="alert">{{ error.message }}</p>
+  }
+
+  <button type="submit" class="submit-button" [disabled]="registerForm().submitting()">
+    @if (registerForm().submitting()) {
+    <app-loading-spinner label="Creating account" color="#ffffff" />
+    } @else { Register }
+  </button>
 </form>
 
 <div class="divider" aria-hidden="true">or</div>
@@ -54,5 +93,6 @@
 
 <p class="form-switch">
   Already have an account?
+
   <button type="button" (click)="openLogin()">Log in</button>
 </p>

@@ -3,7 +3,9 @@ import { gql } from 'apollo-angular';
 export const REGISTER_MUTATION = gql`
   mutation Register($input: RegistrationInput!) {
     register(inputRg: $input) {
+      id
       username
+      email
     }
   }
 `;

@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../features/auth/data-access/auth.service';
 import type { AuthUser } from '../../features/auth/models/user.model';
 import type { AuthStatus } from './auth-session.model';
-import { LoginInput } from '../../features/auth/models/register.model';
+import type { LoginInput, RegisterInput } from '../../features/auth/models/register.model';
 import { Apollo } from 'apollo-angular';
 
 @Injectable({ providedIn: 'root' })
@@ -38,6 +38,15 @@ export class AuthSessionService {
 
   async signIn(input: LoginInput): Promise<void> {
     const user = await firstValueFrom(this.authService.login(input));
+
+    await this.apollo.client.clearStore();
+
+    this.user.set(user);
+    this.status.set('authenticated');
+  }
+
+  async register(input: RegisterInput): Promise<void> {
+    const user = await firstValueFrom(this.authService.register(input));
 
     await this.apollo.client.clearStore();
 

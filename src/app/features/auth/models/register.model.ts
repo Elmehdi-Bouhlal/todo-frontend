@@ -6,6 +6,7 @@ export interface RegisterInput {
 
 export interface RegisterMutationResult {
   register: {
+    id: number;
     username: string;
     email: string;
   };

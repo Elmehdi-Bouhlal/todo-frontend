@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { LucideEye, LucideLockKeyhole, LucideMail } from '@lucide/angular';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
@@ -14,7 +13,6 @@ import { AuthSessionService } from '../../../core/auth/auth-session.service';
     LucideEye,
     LucideLockKeyhole,
     LucideMail,
-    MatProgressSpinnerModule,
     LoadingSpinner,
   ],
   templateUrl: './login-form.html',
