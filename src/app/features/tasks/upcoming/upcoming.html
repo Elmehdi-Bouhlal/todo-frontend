@@ -1,22 +1,16 @@
 <section
-  class="min-h-svh w-full bg-white px-5 py-5 text-slate-950
-         sm:px-6 sm:py-6 lg:px-7"
+  class="min-h-svh w-full bg-white px-5 py-5 text-slate-950 sm:px-6 sm:py-6 lg:px-7"
   aria-labelledby="upcoming-title"
 >
   <header class="flex items-start justify-between gap-4">
-    <h1
-      id="upcoming-title"
-      class="text-4xl font-[700] tracking-[-0.045em] sm:text-5xl"
-    >
+    <h1 id="upcoming-title" class="text-4xl font-[700] tracking-[-0.045em] sm:text-5xl">
       Upcoming
     </h1>
 
     <div class="flex gap-2" aria-label="Task view">
       <button
         type="button"
-        class="flex size-11 items-center justify-center rounded-xl
-               bg-cyan-100 text-slate-900 focus-visible:outline-2
-               focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        class="flex size-11 items-center justify-center rounded-xl bg-cyan-100 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
         aria-label="List view"
         aria-pressed="true"
       >
@@ -24,10 +18,7 @@
       </button>
       <a
         routerLink="/dashboard/calendar"
-        class="flex size-11 items-center justify-center rounded-xl border
-               border-slate-200 bg-white text-slate-700 shadow-sm
-               transition-colors hover:bg-slate-50 focus-visible:outline-2
-               focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        class="flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
         aria-label="Calendar view"
       >
         <svg lucideCalendarDays class="size-5" aria-hidden="true"></svg>
@@ -36,141 +27,118 @@
   </header>
 
   <div class="mt-7 flex flex-wrap gap-2.5" aria-label="Due date filters">
-    @for (filter of filters; track filter.id) {
-      <button
-        type="button"
-        class="rounded-xl cursor-pointer border px-4 py-2.5 text-sm font-medium
-               transition-colors focus-visible:outline-2
-               focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-        [class.border-cyan-100]="selectedFilter() === filter.id"
-        [class.bg-cyan-100]="selectedFilter() === filter.id"
-        [class.border-slate-200]="selectedFilter() !== filter.id"
-        [class.bg-white]="selectedFilter() !== filter.id"
-        [attr.aria-pressed]="selectedFilter() === filter.id"
-        (click)="selectFilter(filter.id)"
-      >
-        {{ filter.label }}
-      </button>
-    }
+    @for (filter of filters; track filter.id) { @if(filter.id === 'custom'){
+    <app-date-picker (dateRangeChange)="selectFilter(filter.id,$event)"></app-date-picker>
+    }@else{
+    <button
+      type="button"
+      class="rounded-xl cursor-pointer border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      [class]="selectedFilter() === filter.id ? 'border-cyan-100 bg-cyan-100' : 'border-slate-200 bg-white'"
+      [attr.aria-pressed]="selectedFilter() === filter.id"
+      (click)="selectFilter(filter.id)"
+    >
+      {{ filter.label }}
+    </button>
+
+    } }
   </div>
 
   @if (state().loading) {
-    <div class="mt-10 space-y-4" aria-label="Loading upcoming tasks">
-      @for (placeholder of [1, 2, 3]; track placeholder) {
-        <div class="h-28 animate-pulse rounded-2xl bg-slate-100"></div>
-      }
-    </div>
+  <div class="mt-10 space-y-4" aria-label="Loading upcoming tasks">
+    @for (placeholder of [1, 2, 3]; track placeholder) {
+    <div class="h-28 animate-pulse rounded-2xl bg-slate-100"></div>
+    }
+  </div>
   } @else if (state().error) {
-    <div
-      class="mt-10 rounded-2xl border border-rose-200 bg-rose-50
-             px-5 py-4 text-sm text-rose-800"
-      role="alert"
-    >
-      Upcoming tasks could not be loaded.
-    </div>
+  <div
+    class="mt-10 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800"
+    role="alert"
+  >
+    Upcoming tasks could not be loaded.
+  </div>
   } @else {
-    <div class="mt-8 space-y-8">
-      @for (
-        group of (state().data?.groups | upcomingTaskFilter: selectedFilter());
-        track group.id
-      ) {
-        <section [attr.aria-labelledby]="group.id + '-title'">
-          <div class="flex items-end justify-between gap-4 px-1">
-            <div>
-              <h2
-                [id]="group.id + '-title'"
-                class="text-xl font-bold tracking-[-0.025em] sm:text-2xl"
-              >
-                {{ group.title }}
-              </h2>
-              <p class="mt-0.5 text-sm text-slate-500">
-                {{ group.tasks.length }}
-                {{ group.tasks.length === 1 ? 'task' : 'tasks' }}
-              </p>
-            </div>
-            <p class="pb-1 text-sm font-medium text-slate-500">
-              {{ group.dateLabel }}
+  <div class="mt-8 space-y-8">
+    @for ( group of (state().data?.groups | upcomingTaskFilter: selectedFilter()); track group.id )
+    {
+    <section [attr.aria-labelledby]="group.id + '-title'">
+      <div class="flex items-end justify-between gap-4 px-1">
+        <div>
+          <h2 [id]="group.id + '-title'" class="text-xl font-bold tracking-[-0.025em] sm:text-2xl">
+            {{ group.title }}
+          </h2>
+          <p class="mt-0.5 text-sm text-slate-500">
+            {{ group.tasks.length }} {{ group.tasks.length === 1 ? 'task' : 'tasks' }}
+          </p>
+        </div>
+        <p class="pb-1 text-sm font-medium text-slate-500">{{ group.dateLabel }}</p>
+      </div>
+
+      <ul class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        @for (task of group.tasks; track task.id) {
+        <li
+          class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 not-last:border-b not-last:border-slate-200 sm:grid-cols-[auto_minmax(0,1fr)_140px_auto] sm:gap-4"
+        >
+          <button
+            type="button"
+            appTaskCompletionToggle
+            class="flex size-5 items-center justify-center rounded-md border border-slate-300 text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            [taskId]="task.id"
+            [taskTitle]="task.title"
+            [completed]="completedTaskIds().has(task.id)"
+            (taskCompletionChange)="updateTaskCompletion($event)"
+          >
+            @if (completedTaskIds().has(task.id)) {
+            <svg lucideCheck class="size-3.5" aria-hidden="true"></svg>
+            }
+          </button>
+
+          <div class="min-w-0">
+            <p
+              class="truncate text-sm font-semibold sm:text-base"
+              [class.line-through]="completedTaskIds().has(task.id)"
+              [class.text-slate-400]="completedTaskIds().has(task.id)"
+            >
+              {{ task.title }}
             </p>
+            <div class="mt-1 flex items-center gap-2 sm:hidden">
+              <span
+                class="size-3.5 rounded-[4px]"
+                [style.background-color]="task.list.color"
+                aria-hidden="true"
+              ></span>
+              <span class="text-xs text-slate-600">{{ task.list.label }}</span>
+            </div>
           </div>
 
-          <ul class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            @for (task of group.tasks; track task.id) {
-              <li
-                class="grid grid-cols-[auto_minmax(0,1fr)_auto]
-                       items-center gap-3 px-4 py-3.5
-                       not-last:border-b not-last:border-slate-200
-                       sm:grid-cols-[auto_minmax(0,1fr)_140px_auto] sm:gap-4"
-              >
-                <button
-                  type="button"
-                  appTaskCompletionToggle
-                  class="flex size-5 items-center justify-center rounded-md border
-                         border-slate-300 text-white transition-colors
-                         focus-visible:outline-2 focus-visible:outline-offset-2
-                         focus-visible:outline-slate-900"
-                  [taskId]="task.id"
-                  [taskTitle]="task.title"
-                  [completed]="completedTaskIds().has(task.id)"
-                  (taskCompletionChange)="updateTaskCompletion($event)"
-                >
-                  @if (completedTaskIds().has(task.id)) {
-                    <svg lucideCheck class="size-3.5" aria-hidden="true"></svg>
-                  }
-                </button>
+          <div class="hidden items-center gap-2 sm:flex">
+            <span
+              class="size-3.5 rounded-[4px]"
+              [style.background-color]="task.list.color"
+              aria-hidden="true"
+            ></span>
+            <span class="text-sm font-medium text-slate-700"> {{ task.list.label }} </span>
+          </div>
 
-                <div class="min-w-0">
-                  <p
-                    class="truncate text-sm font-semibold sm:text-base"
-                    [class.line-through]="completedTaskIds().has(task.id)"
-                    [class.text-slate-400]="completedTaskIds().has(task.id)"
-                  >
-                    {{ task.title }}
-                  </p>
-                  <div class="mt-1 flex items-center gap-2 sm:hidden">
-                    <span
-                      class="size-3.5 rounded-[4px]"
-                      [style.background-color]="task.list.color"
-                      aria-hidden="true"
-                    ></span>
-                    <span class="text-xs text-slate-600">{{ task.list.label }}</span>
-                  </div>
-                </div>
-
-                <div class="hidden items-center gap-2 sm:flex">
-                  <span
-                    class="size-3.5 rounded-[4px]"
-                    [style.background-color]="task.list.color"
-                    aria-hidden="true"
-                  ></span>
-                  <span class="text-sm font-medium text-slate-700">
-                    {{ task.list.label }}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  class="flex size-8 items-center justify-center rounded-lg
-                         text-slate-600 transition-colors hover:bg-slate-100
-                         focus-visible:outline-2 focus-visible:outline-offset-1
-                         focus-visible:outline-slate-900"
-                  [attr.aria-label]="'Open ' + task.title"
-                  (click)="openTask(task)"
-                >
-                  <svg lucideChevronRight class="size-5" aria-hidden="true"></svg>
-                </button>
-              </li>
-            }
-          </ul>
-        </section>
-      } @empty {
-        <div
-          class="rounded-2xl border border-dashed border-slate-300
-                 px-6 py-12 text-center text-sm text-slate-500"
-        >
-          No tasks are due in this range.
-        </div>
-      }
+          <button
+            type="button"
+            class="flex size-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+            [attr.aria-label]="'Open ' + task.title"
+            (click)="openTask(task)"
+          >
+            <svg lucideChevronRight class="size-5" aria-hidden="true"></svg>
+          </button>
+        </li>
+        }
+      </ul>
+    </section>
+    } @empty {
+    <div
+      class="rounded-2xl border border-dashed border-slate-300 px-6 py-12 text-center text-sm text-slate-500"
+    >
+      No tasks are due in this range.
     </div>
+    }
+  </div>
   }
 </section>
 
@@ -183,10 +151,7 @@
   <div slideOverActions class="flex items-center gap-0.5">
     <button
       type="button"
-      class="flex size-10 items-center justify-center rounded-xl text-slate-600
-             transition-colors hover:bg-slate-100 hover:text-slate-950
-             focus-visible:outline-2 focus-visible:outline-offset-1
-             focus-visible:outline-slate-900"
+      class="flex size-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
       [class.text-yellow-500]="favoriteTaskIds().has(selectedTask()?.id ?? '')"
       [attr.aria-pressed]="favoriteTaskIds().has(selectedTask()?.id ?? '')"
       aria-label="Favorite task"
@@ -201,10 +166,7 @@
     </button>
     <button
       type="button"
-      class="flex size-10 items-center justify-center rounded-xl text-slate-600
-             transition-colors hover:bg-slate-100 hover:text-rose-600
-             focus-visible:outline-2 focus-visible:outline-offset-1
-             focus-visible:outline-slate-900"
+      class="flex size-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
       aria-label="Delete task"
       (click)="selectedTask() && deleteTask(selectedTask()!.id)"
     >
@@ -212,10 +174,7 @@
     </button>
     <button
       type="button"
-      class="flex size-10 items-center justify-center rounded-xl text-slate-600
-             transition-colors hover:bg-slate-100 hover:text-slate-950
-             focus-visible:outline-2 focus-visible:outline-offset-1
-             focus-visible:outline-slate-900"
+      class="flex size-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
       aria-label="More task options"
     >
       <svg lucideEllipsisVertical class="size-5" aria-hidden="true"></svg>
@@ -223,10 +182,6 @@
   </div>
 
   @if (selectedTask(); as task) {
-    <app-task-form
-      [task]="task"
-      (saved)="saveTask($event)"
-      (deleted)="deleteTask($event)"
-    />
+  <app-task-form [task]="task" (saved)="saveTask($event)" (deleted)="deleteTask($event)" />
   }
 </app-slide-over>

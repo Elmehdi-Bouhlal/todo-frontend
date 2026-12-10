@@ -14,15 +14,12 @@ import { catchError, map, of, startWith } from 'rxjs';
 import { SlideOver } from '../../../shared/ui/slide-over/slide-over';
 import { TaskService } from '../data-access/task.service';
 import { TaskCompletionToggleDirective } from '../directives/task-completion-toggle.directive';
-import type {
-  TaskCompletionChange,
-  TaskDetails,
-  UpcomingTask,
-} from '../models/task.model';
+import type { TaskCompletionChange, TaskDetails, UpcomingTask } from '../models/task.model';
 import { TaskForm } from '../task-form/task-form';
 import type { UpcomingFilterId, UpcomingPageState } from './upcoming.model';
 import { UPCOMING_FILTERS, UPCOMING_INITIAL_STATE } from './upcoming.config';
 import { UpcomingFilterPipe } from './upcoming-filter.pipe';
+import { DatePicker, type SelectedDateRange } from '../../../shared/ui/date-picker/date-picker';
 
 @Component({
   imports: [
@@ -38,6 +35,7 @@ import { UpcomingFilterPipe } from './upcoming-filter.pipe';
     TaskCompletionToggleDirective,
     TaskForm,
     UpcomingFilterPipe,
+    DatePicker,
   ],
   selector: 'app-upcoming',
   styleUrl: './upcoming.css',
@@ -71,7 +69,10 @@ export class Upcoming {
     { initialValue: UPCOMING_INITIAL_STATE },
   );
 
-  protected selectFilter(filter: UpcomingFilterId): void {
+  protected selectFilter(filter: UpcomingFilterId, event?: SelectedDateRange): void {
+    if (event !== undefined) {
+      console.log(event);
+    }
     this.selectedFilter.set(filter);
   }
 
@@ -93,9 +94,7 @@ export class Upcoming {
     this.selectedTask.set(task);
 
     if (task.favorite) {
-      this.favoriteTaskIds.update(
-        (currentIds) => new Set(currentIds).add(task.id),
-      );
+      this.favoriteTaskIds.update((currentIds) => new Set(currentIds).add(task.id));
     }
   }
 
@@ -122,9 +121,7 @@ export class Upcoming {
 
   protected saveTask(task: TaskDetails): void {
     this.selectedTask.update((selectedTask) =>
-      selectedTask?.id === task.id
-        ? { ...selectedTask, ...task }
-        : selectedTask,
+      selectedTask?.id === task.id ? { ...selectedTask, ...task } : selectedTask,
     );
     this.closeTask();
   }

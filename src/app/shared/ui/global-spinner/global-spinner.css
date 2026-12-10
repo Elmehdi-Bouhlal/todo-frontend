@@ -1,0 +1,4 @@
+mat-progress-bar {
+  --mat-progress-bar-active-indicator-color: #0e7490;
+  --mat-progress-bar-track-color: #cffafe;
+}

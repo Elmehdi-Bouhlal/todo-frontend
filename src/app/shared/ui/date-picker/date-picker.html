@@ -1,0 +1,40 @@
+<div class="relative shrink-0">
+  <button
+    type="button"
+    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+    aria-label="Custom date range"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="picker.opened"
+    (click)="picker.open()"
+  >
+    Custom
+  </button>
+
+  <mat-date-range-input
+    #rangeInput
+    class="invisible absolute inset-0"
+    [rangePicker]="picker"
+    aria-hidden="true"
+  >
+    <input matStartDate readonly tabindex="-1" aria-label="Start date" />
+    <input
+      matEndDate
+      readonly
+      tabindex="-1"
+      aria-label="End date"
+      (dateChange)="updateRange(rangeInput.value)"
+    />
+  </mat-date-range-input>
+</div>
+
+<mat-date-range-picker #picker panelClass="task-date-picker-calendar"></mat-date-range-picker>
+
+<span class="text-sm text-slate-600" role="status">
+  @if (selectedRange(); as range) {
+    @if (range.start && range.end) {
+      <span class="ms-3 inline-block">
+        {{ range.start | date: 'mediumDate' }} – {{ range.end | date: 'mediumDate' }}
+      </span>
+    }
+  }
+</span>
