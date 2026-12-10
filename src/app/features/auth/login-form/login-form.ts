@@ -7,14 +7,7 @@ import { AuthSessionService } from '../../../core/auth/auth-session.service';
 
 @Component({
   selector: 'app-login-form',
-  imports: [
-    FormField,
-    FormRoot,
-    LucideEye,
-    LucideLockKeyhole,
-    LucideMail,
-    LoadingSpinner,
-  ],
+  imports: [FormField, FormRoot, LucideEye, LucideLockKeyhole, LucideMail, LoadingSpinner],
   templateUrl: './login-form.html',
   styleUrls: ['../auth-form.css', './login-form.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,9 +26,9 @@ export class LoginForm {
   protected readonly loginForm = form(
     this.loginModel,
     (path) => {
-      required(path.email);
-      email(path.email);
-      required(path.password);
+      required(path.email, { message: 'Email is required.' });
+      email(path.email, { message: 'Enter a valid email address.' });
+      required(path.password, { message: 'Password is required.' });
     },
     {
       submission: {
@@ -46,10 +39,11 @@ export class LoginForm {
             this.notif.success('Welcome back!');
             return;
           } catch {
-            this.notif.error('Unable to log in. Check your credentials');
+            const msg = 'Unable to log in. Check your credentials';
+            this.notif.error(msg);
             return {
               kind: 'serverError',
-              message: 'Unable to log in. Check your credentials.',
+              message: msg,
             };
           }
         },
