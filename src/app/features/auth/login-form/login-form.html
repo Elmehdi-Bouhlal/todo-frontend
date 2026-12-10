@@ -46,6 +46,7 @@
   <button type="submit" class="submit-button" [disabled]="loginForm().submitting()">
     @if (loginForm().submitting()) {
     <app-loading-spinner label="Logging in" color="#ffffff" />
+    <span>Log in</span>
     } @else { Log in }
   </button>
 </form>

@@ -80,6 +80,7 @@
   <button type="submit" class="submit-button" [disabled]="registerForm().submitting()">
     @if (registerForm().submitting()) {
     <app-loading-spinner label="Creating account" color="#ffffff" />
+    <span>Register</span>
     } @else { Register }
   </button>
 </form>

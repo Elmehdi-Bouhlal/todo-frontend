@@ -10,7 +10,6 @@ import {
   LucideTags,
 } from '@lucide/angular';
 import { AuthSessionService } from '../../auth/auth-session.service';
-import { AuthButtonSkeleton } from './auth-button-skeleton/auth-button-skeleton';
 import {
   getSidebarActionItems,
   SIDEBAR_LIST_ITEMS,
@@ -33,8 +32,7 @@ import { LogoutDialog } from '../../../features/auth/logout-dialog/logout-dialog
     LucideSearch,
     LucideTags,
     SidebarSearchPipe,
-    AuthButtonSkeleton,
-    LogoutDialog
+    LogoutDialog,
   ],
   selector: 'app-sidebar',
   styleUrl: './sidebar.css',
@@ -47,7 +45,7 @@ import { LogoutDialog } from '../../../features/auth/logout-dialog/logout-dialog
 })
 export class Sidebar {
   protected readonly authSession = inject(AuthSessionService);
-  protected readonly authDialogService = inject(AuthDialogState)
+  protected readonly authDialogService = inject(AuthDialogState);
   protected readonly taskItems = SIDEBAR_TASK_ITEMS;
   protected readonly listItems = SIDEBAR_LIST_ITEMS;
   protected readonly tagItems = SIDEBAR_TAG_ITEMS;
@@ -64,9 +62,9 @@ export class Sidebar {
       case 'sign-in':
         this.authDialogService.show('login');
         break;
-  
+
       case 'sign-out':
-        this.logoutDialogOpen.set(true)
+        this.logoutDialogOpen.set(true);
         break;
     }
   }
