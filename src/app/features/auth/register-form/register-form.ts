@@ -7,6 +7,7 @@ import { LucideEye, LucideLockKeyhole, LucideMail, LucideUserRound } from '@luci
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
+import { environment as env } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-register-form',
@@ -84,7 +85,9 @@ export class RegisterForm {
     this.passwordVisible.update((visible) => !visible);
   }
 
-  protected registerWithGoogle(): void {}
+  protected registerWithGoogle(): void {
+    window.location.href = `${env.backend}/accounts/google/login/`
+  }
 
   protected openLogin(): void {
     this.loginRequested.emit();

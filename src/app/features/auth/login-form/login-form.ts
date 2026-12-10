@@ -4,6 +4,7 @@ import { LucideEye, LucideLockKeyhole, LucideMail } from '@lucide/angular';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-login-form',
@@ -55,7 +56,9 @@ export class LoginForm {
     this.passwordVisible.update((visible) => !visible);
   }
 
-  protected loginWithGoogle(): void {}
+  protected loginWithGoogle(): void {
+    window.location.href = `${environment.backend}/accounts/google/login/`
+  }
 
   protected openRegister(): void {
     this.registerRequested.emit();
