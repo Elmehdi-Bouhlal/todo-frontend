@@ -4,7 +4,6 @@ import { LucideEye, LucideLockKeyhole, LucideMail } from '@lucide/angular';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
-import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-login-form',
@@ -17,6 +16,7 @@ export class LoginForm {
   private readonly authSession = inject(AuthSessionService);
   private readonly notif = inject(NotificationService);
   readonly loginSucceeded = output<void>();
+  readonly verificationRequested = output<void>();
   protected readonly passwordVisible = signal(false);
   readonly registerRequested = output<void>();
   protected readonly loginModel = signal({
@@ -35,7 +35,12 @@ export class LoginForm {
       submission: {
         action: async (form) => {
           try {
-            await this.authSession.signIn(form().value());
+            const outcome = await this.authSession.signIn(form().value());
+            if (outcome === 'verify_email') {
+              this.notif.info('Check your email for a verification code.');
+              this.verificationRequested.emit();
+              return;
+            }
             this.loginSucceeded.emit();
             this.notif.success('Welcome back!');
             return;
@@ -56,8 +61,12 @@ export class LoginForm {
     this.passwordVisible.update((visible) => !visible);
   }
 
-  protected loginWithGoogle(): void {
-    window.location.href = `${environment.backend}/accounts/google/login/`
+  protected async loginWithGoogle(): Promise<void> {
+    try {
+      await this.authSession.loginWithGoogle();
+    } catch {
+      this.notif.error('Unable to start Google authentication.');
+    }
   }
 
   protected openRegister(): void {

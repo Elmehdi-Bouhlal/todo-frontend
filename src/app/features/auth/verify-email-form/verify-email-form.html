@@ -1,0 +1,24 @@
+<header class="form-header">
+  <h2>Verify your email</h2>
+  <p>Enter the verification code sent to your email address.</p>
+</header>
+
+<form class="auth-form" (submit)="verify($event)">
+  <div class="field">
+    <label>
+      <span class="sr-only">Verification code</span>
+      <input type="text" autocomplete="one-time-code" autocapitalize="characters"
+        placeholder="XXXX-XXXX" [value]="code()"
+        (input)="code.set($any($event.target).value)" required />
+    </label>
+  </div>
+  @if (error()) {
+    <p role="alert" class="field-error">{{ error() }}</p>
+  }
+  <button type="submit" class="submit-button" [disabled]="loading() || !code().trim()">
+    {{ loading() ? 'Verifying…' : 'Verify email' }}
+  </button>
+</form>
+<p class="form-switch">
+  <button type="button" [disabled]="loading()" (click)="loginRequested.emit()">Back to login</button>
+</p>

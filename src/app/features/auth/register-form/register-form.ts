@@ -7,7 +7,6 @@ import { LucideEye, LucideLockKeyhole, LucideMail, LucideUserRound } from '@luci
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
-import { environment as env } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-register-form',
@@ -30,6 +29,7 @@ export class RegisterForm {
   private readonly authSession = inject(AuthSessionService);
   private readonly notif = inject(NotificationService);
   readonly registerSucceeded = output<void>();
+  readonly verificationRequested = output<void>();
 
   protected readonly passwordVisible = signal(false);
 
@@ -62,7 +62,12 @@ export class RegisterForm {
       submission: {
         action: async (field) => {
           try {
-            await this.authSession.register(field().value());
+            const outcome = await this.authSession.register(field().value());
+            if (outcome === 'verify_email') {
+              this.notif.info('Check your email for a verification code.');
+              this.verificationRequested.emit();
+              return;
+            }
             this.registerSucceeded.emit();
             this.notif.success('Account created successfully!');
             return;
@@ -85,8 +90,12 @@ export class RegisterForm {
     this.passwordVisible.update((visible) => !visible);
   }
 
-  protected registerWithGoogle(): void {
-    window.location.href = `${env.backend}/accounts/google/login/`
+  protected async registerWithGoogle(): Promise<void> {
+    try {
+      await this.authSession.loginWithGoogle();
+    } catch {
+      this.notif.error('Unable to start Google authentication.');
+    }
   }
 
   protected openLogin(): void {

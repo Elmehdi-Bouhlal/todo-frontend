@@ -1,0 +1,3186 @@
+========== DEPENDENCIES ==========
+{
+  "name": "to-do",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "dev": "ng serve --port=3000",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/cdk": "^22.2.0",
+    "@angular/common": "^22.2.0",
+    "@angular/compiler": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/material": "^22.2.7",
+    "@angular/platform-browser": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "@apollo/client": "^4.3.8",
+    "@fontsource/dm-sans": "^5.2.5",
+    "@fontsource/inter": "^5.2.5",
+    "@fontsource/playfair-display": "^5.2.5",
+    "@fullcalendar/angular": "^7.1.5",
+    "@lucide/angular": "^1.72.0",
+    "@primeuix/themes": "^3.1.1",
+    "apollo-angular": "^14.2.0",
+    "fullcalendar": "^7.1.5",
+    "graphql": "^17.1.0",
+    "rxjs": "~7.8.0",
+    "temporal-polyfill": "^1.0.8",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.6",
+    "@angular/cli": "^22.2.6",
+    "@angular/compiler-cli": "^22.2.0",
+    "@tailwindcss/postcss": "^4.1.12",
+    "jsdom": "^30.0.0",
+    "postcss": "^8.5.3",
+    "prettier": "3.10.1",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}
+========== ANGULAR CONFIGURATION ==========
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "yarn",
+    "analytics": false
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "to-do": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/material-theme.scss",
+              "@fullcalendar/angular/skeleton.css",
+              "@fullcalendar/angular/themes/monarch/theme.css",
+              "@fullcalendar/angular/themes/monarch/palettes/purple.css",
+              "src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1MB",
+                  "maximumError": "2MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "to-do:build:production"
+            },
+            "development": {
+              "buildTarget": "to-do:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    }
+  }
+}
+========== APPLICATION CONFIGURATION ==========
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+
+import { provideHttpClient, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
+
+import { provideRouter } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+
+import { routes } from './app.routes';
+import { apolloProvider } from './core/graphql/apollo.config';
+import { CsrfService } from './core/security/csrf.service';
+import { csrfRecoveryInterceptor } from './core/interceptors/csrf-recovery.interceptor';
+import { AuthSessionService } from './core/auth/auth-session.service';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+
+    provideHttpClient(
+      withXsrfConfiguration({
+        cookieName: 'csrftoken',
+        headerName: 'X-CSRFToken',
+      }),
+      withInterceptors([csrfRecoveryInterceptor]),
+    ),
+
+    apolloProvider,
+
+    provideAppInitializer(async () => {
+      const csrfService = inject(CsrfService);
+      const authSession = inject(AuthSessionService);
+
+      await firstValueFrom(csrfService.initialize());
+      await authSession.refresh();
+    }),
+  ],
+};
+import { Routes } from '@angular/router';
+import { AppShell } from './core/layout/app-shell/app-shell';
+import { Home } from './features/home/home';
+import { Dashboard } from './features/dashboard/dashboard';
+import { DashboardShell } from './core/layout/dashboard-shell/dashboard-shell';
+import { Upcoming } from './features/tasks/upcoming/upcoming';
+import { Today } from './features/tasks/today/today';
+import { Calendar } from './features/tasks/calendar/calendar';
+import { StickyWall } from './features/tasks/sticky-wall/sticky-wall';
+
+export const routes: Routes = [
+  {
+    path: '',
+    component: AppShell,
+    children: [
+      {
+        path: '',
+        component: Home,
+        title: 'Home | TaskFlow',
+      },
+    ],
+  },
+  {
+    path: 'dashboard',
+    component: DashboardShell,
+    children: [
+      {
+        path: '',
+        component: Dashboard,
+        title: 'Dashboard | TaskFlow',
+      },
+      {
+        path: 'upcoming',
+        component: Upcoming,
+        title: 'Upcoming | TaskFlow',
+      },
+      {
+        path: 'today',
+        component: Today,
+        title: 'Today | TaskFlow',
+      },
+      {
+        path: 'calendar',
+        component: Calendar,
+        title: 'Calendar | TaskFlow',
+      },
+      {
+        path: 'sticky-wall',
+        component: StickyWall,
+        title: 'Sticky Wall | TaskFlow',
+      },
+    ],
+  },
+];
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+
+export class App {}
+========== RELEVANT SOURCE CODE ==========
+
+========== src/app/core/auth/auth-session.model.ts ==========
+export type AuthStatus = 'checking' | 'authenticated' | 'guest' | 'error';
+
+========== src/app/core/auth/auth-session.service.ts ==========
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import { firstValueFrom } from 'rxjs';
+
+import { AuthService } from '../../features/auth/data-access/auth.service';
+import type { AuthUser } from '../../features/auth/models/user.model';
+import type { AuthStatus } from './auth-session.model';
+import type { LoginInput, RegisterInput } from '../../features/auth/models/register.model';
+import { Apollo } from 'apollo-angular';
+import { GlobalLoadingService } from '../../shared/ui/global-spinner/global-loading.service';
+
+@Injectable({ providedIn: 'root' })
+export class AuthSessionService {
+  private readonly authService = inject(AuthService);
+  private readonly apollo = inject(Apollo);
+  private readonly globalLoading = inject(GlobalLoadingService);
+
+  readonly user = signal<AuthUser | null>(null);
+  readonly status = signal<AuthStatus>('checking');
+
+  readonly isAuthenticated = computed(() => this.status() === 'authenticated');
+
+  async refresh(): Promise<void> {
+    this.status.set('checking');
+
+    try {
+      const user = await firstValueFrom(this.authService.getCurrentUser());
+
+      this.user.set(user);
+      this.status.set(user ? 'authenticated' : 'guest');
+    } catch (error) {
+      const isUnauthenticated =
+        CombinedGraphQLErrors.is(error) &&
+        error.errors.some((e) => e.extensions?.['code'] === 'UNAUTHENTICATED');
+
+      this.user.set(null);
+      this.status.set(isUnauthenticated ? 'guest' : 'error');
+    }
+  }
+
+  signIn(input: LoginInput): Promise<void> {
+    return this.globalLoading.track(async () => {
+      const user = await firstValueFrom(this.authService.login(input));
+
+      await this.apollo.client.clearStore();
+
+      this.user.set(user);
+      this.status.set('authenticated');
+    });
+  }
+
+  register(input: RegisterInput): Promise<void> {
+    return this.globalLoading.track(async () => {
+      const user = await firstValueFrom(this.authService.register(input));
+
+      await this.apollo.client.clearStore();
+
+      this.user.set(user);
+      this.status.set('authenticated');
+    });
+  }
+
+  logout(): Promise<void> {
+    return this.globalLoading.track(async () => {
+      const success = await firstValueFrom(this.authService.logout());
+
+      if (!success) {
+        throw new Error('Logout failed.');
+      }
+
+      this.user.set(null);
+      this.status.set('guest');
+
+      await this.apollo.client.clearStore();
+    });
+  }
+}
+
+========== src/app/core/graphql/apollo.config.ts ==========
+import { inject } from '@angular/core';
+import { provideApollo } from 'apollo-angular';
+import { HttpLink } from 'apollo-angular/http';
+import { InMemoryCache } from '@apollo/client';
+
+import { environment } from '../../../environments/environment';
+
+export const apolloProvider = provideApollo(() => {
+  const httpLink = inject(HttpLink);
+
+  return {
+    link: httpLink.create({
+      uri: environment.graphqlUrl,
+    }),
+    cache: new InMemoryCache(),
+  };
+});
+
+========== src/app/core/interceptors/csrf-recovery.interceptor.ts ==========
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+import { catchError, switchMap, throwError } from 'rxjs';
+
+import { CsrfService } from '../security/csrf.service';
+import { environment } from '../../../environments/environment';
+
+export const csrfRecoveryInterceptor: HttpInterceptorFn = (req, next) => {
+  const csrfService = inject(CsrfService);
+
+  const isGraphqlRequest = req.method === 'POST' && req.url === environment.graphqlUrl;
+
+  if (!isGraphqlRequest) {
+    return next(req);
+  }
+
+  const sendRequest = () => {
+    const token = csrfService.getToken();
+
+    if (!token) {
+      return throwError(() => new Error('CSRF token is missing'));
+    }
+
+    return next(
+      req.clone({
+        withCredentials: true,
+        setHeaders: {
+          'X-CSRFToken': token,
+        },
+      }),
+    );
+  };
+
+  return csrfService.initialize().pipe(
+    switchMap(() =>
+      sendRequest().pipe(
+        catchError((error: unknown) => {
+          const isCsrfError =
+            error instanceof HttpErrorResponse &&
+            error.status === 403 &&
+            error.error?.code === 'CSRF_FAILED';
+
+          if (!isCsrfError) {
+            return throwError(() => error);
+          }
+
+          return csrfService.refresh().pipe(switchMap(() => sendRequest()));
+        }),
+      ),
+    ),
+  );
+};
+
+========== src/app/core/layout/app-shell/app-shell.css ==========
+:host {
+  display: block;
+  font-family: 'DM Sans', sans-serif;
+}
+
+========== src/app/core/layout/app-shell/app-shell.html ==========
+<app-navbar />
+
+<main>
+  <router-outlet />
+</main>
+
+<app-footer />
+
+========== src/app/core/layout/app-shell/app-shell.spec.ts ==========
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AppShell } from './app-shell';
+
+describe('AppShell', () => {
+  let component: AppShell;
+  let fixture: ComponentFixture<AppShell>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppShell],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(AppShell);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+========== src/app/core/layout/app-shell/app-shell.ts ==========
+import { Component } from '@angular/core';
+import {RouterOutlet} from '@angular/router';
+import {Navbar} from '../navbar/navbar';
+import {Footer} from '../footer/footer';
+
+@Component({
+  imports: [RouterOutlet,Navbar,Footer],
+  selector: 'app-app-shell',
+  styleUrl: './app-shell.css',
+  templateUrl: './app-shell.html',
+})
+
+export class AppShell {}
+
+========== src/app/core/layout/dashboard-shell/dashboard-shell.css ==========
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+}
+
+========== src/app/core/layout/dashboard-shell/dashboard-shell.html ==========
+<app-global-spinner></app-global-spinner>
+<div class="dashboard-layout flex min-h-screen bg-white">
+  <app-sidebar />
+
+  <main class="min-w-0 flex-1 bg-white">
+    <router-outlet />
+  </main>
+</div>
+
+<app-auth-dialog [(open)]="authDialog.open">
+  @if (authDialog.open()) { @if (authDialog.form() === 'login') {
+  <app-login-form
+    (registerRequested)="authDialog.show('register')"
+    (loginSucceeded)="authDialog.open.set(false)"
+  />
+  } @else {
+  <app-register-form
+    (loginRequested)="authDialog.show('login')"
+    (registerSucceeded)="authDialog.open.set(false)"
+  />
+  } }
+</app-auth-dialog>
+
+========== src/app/core/layout/dashboard-shell/dashboard-shell.spec.ts ==========
+import { Component, inject } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { AuthDialogState } from '../../../features/auth/auth-dialog/auth-dialog.state';
+import { DashboardShell } from './dashboard-shell';
+
+@Component({ template: '' })
+class DashboardChild {
+  readonly authDialog = inject(AuthDialogState);
+}
+
+describe('DashboardShell', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          {
+            path: 'dashboard',
+            component: DashboardShell,
+            children: [{ path: '', component: DashboardChild }],
+          },
+        ]),
+      ],
+    });
+  });
+
+  it('should create', async () => {
+    const harness = await RouterTestingHarness.create();
+    const shell = await harness.navigateByUrl('/dashboard', DashboardShell);
+
+    expect(shell).toBeTruthy();
+  });
+
+  it('shares the auth dialog with routed dashboard pages', async () => {
+    const harness = await RouterTestingHarness.create('/dashboard');
+    const child: DashboardChild = harness.routeDebugElement!.query(
+      By.directive(DashboardChild),
+    ).componentInstance;
+    const dialog = harness.routeNativeElement!.querySelector('dialog')!;
+
+    // jsdom does not implement the native modal methods.
+    dialog.showModal = () => (dialog.open = true);
+    dialog.close = () => (dialog.open = false);
+    expect(dialog.open).toBe(false);
+
+    child.authDialog.show('register');
+    harness.detectChanges();
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('app-register-form')).toBeTruthy();
+
+    dialog.querySelector<HTMLButtonElement>('app-register-form .form-switch button')!.click();
+    harness.detectChanges();
+    expect(dialog.querySelector('app-login-form')).toBeTruthy();
+
+    dialog.querySelector<HTMLButtonElement>('.close-button')!.click();
+    harness.detectChanges();
+    expect(child.authDialog.open()).toBe(false);
+    expect(dialog.open).toBe(false);
+  });
+});
+
+========== src/app/core/layout/dashboard-shell/dashboard-shell.ts ==========
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { AuthDialogState } from '../../../features/auth/auth-dialog/auth-dialog.state';
+import { AuthDialog } from '../../../features/auth/auth-dialog/auth-dialog';
+import { LoginForm } from '../../../features/auth/login-form/login-form';
+import { RegisterForm } from '../../../features/auth/register-form/register-form';
+import { Sidebar } from '../sidebar/sidebar';
+import { GlobalSpinner } from '../../../shared/ui/global-spinner/global-spinner';
+
+@Component({
+  selector: 'app-dashboard-shell',
+  imports: [RouterOutlet, Sidebar, AuthDialog, LoginForm, RegisterForm, GlobalSpinner],
+  providers: [AuthDialogState],
+  templateUrl: './dashboard-shell.html',
+  styleUrl: './dashboard-shell.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DashboardShell {
+  protected readonly authDialog = inject(AuthDialogState);
+}
+
+========== src/app/core/layout/footer/footer.config.ts ==========
+import { LucideBookOpen, LucideCircleQuestionMark, LucideMail } from '@lucide/angular';
+import type { FooterHelpfulLink, FooterLink, FooterLinkGroup } from './footer.model';
+
+export const FOOTER_LINK_GROUPS: readonly FooterLinkGroup[] = [
+  {
+    title: 'Solutions',
+    links: [
+      { label: 'Overview', path: '/solutions' },
+      { label: 'Task Management', path: '/solutions/tasks' },
+      { label: 'Our Cities', path: '/our-cities' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { label: 'Guides', path: '/resources/guides' },
+      { label: 'FAQ', path: '/resources/faq' },
+      {
+        label: 'Working with Kaizen',
+        path: '/working-with-kaizen',
+      },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About us', path: '/company/about' },
+      { label: 'Contact', path: '/company/contact' },
+      { label: 'Get started', path: '/get-started' },
+    ],
+  },
+];
+
+export const FOOTER_HELPFUL_LINKS: readonly FooterHelpfulLink[] = [
+  {
+    label: 'Contact',
+    path: '/company/contact',
+    ariaLabel: 'Contact Kaizen',
+    icon: LucideMail.icon,
+  },
+  {
+    label: 'Guides',
+    path: '/resources/guides',
+    ariaLabel: 'Read our guides',
+    icon: LucideBookOpen.icon,
+  },
+  {
+    label: 'FAQ',
+    path: '/resources/faq',
+    ariaLabel: 'Frequently asked questions',
+    icon: LucideCircleQuestionMark.icon,
+  },
+];
+
+export const FOOTER_LEGAL_LINKS: readonly FooterLink[] = [
+  { label: 'Privacy policy', path: '/privacy' },
+  { label: 'Terms & conditions', path: '/terms' },
+  { label: 'Cookies', path: '/cookies' },
+];
+
+========== src/app/core/layout/footer/footer.css ==========
+
+========== src/app/core/layout/footer/footer.html ==========
+<footer
+  class="relative z-30 min-h-[clamp(620px,50vw,760px)]
+         overflow-hidden rounded-t-[32px]
+         bg-[url('/images/footer/footer.webp')]
+         bg-cover bg-top bg-no-repeat text-white"
+>
+  <div
+    class="absolute inset-0 bg-gradient-to-t
+           from-[#07150f]/95 via-[#07150f]/30
+           to-transparent"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    class="site-container relative z-10 flex
+           min-h-[clamp(620px,50vw,760px)]
+           flex-col justify-end pb-5 pt-64"
+  >
+    <div
+      class="grid gap-10
+             lg:grid-cols-[minmax(0,2fr)_minmax(240px,0.8fr)]
+             lg:items-end"
+    >
+      <nav
+        aria-label="Footer navigation"
+        class="grid grid-cols-2 gap-8 sm:grid-cols-3"
+      >
+        @for (group of linkGroups; track group.title) {
+          <div>
+            <h2
+              class="border-b border-white/60 pb-3
+                     text-base font-semibold"
+            >
+              {{ group.title }}
+            </h2>
+
+            <ul class="mt-4 space-y-2.5">
+              @for (link of group.links; track link.path) {
+                <li>
+                  <a
+                    [routerLink]="link.path"
+                    class="text-sm text-white/80
+                           transition-colors duration-200
+                           hover:text-white
+                           focus-visible:outline-2
+                           focus-visible:outline-offset-4
+                           focus-visible:outline-white"
+                  >
+                    {{ link.label }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </nav>
+
+      <div class="lg:text-right">
+        <a
+          routerLink="/"
+          class="inline-flex items-center gap-2.5"
+          aria-label="Kaizen home"
+        >
+          <span
+            class="flex size-9 items-center justify-center
+                   rounded-md bg-white text-xl font-black
+                   text-slate-900"
+            aria-hidden="true"
+          >
+            K
+          </span>
+          <span class="text-2xl font-semibold">Kaizen</span>
+        </a>
+
+        <p
+          class="mt-4 max-w-xs text-sm leading-relaxed
+                 text-white/75 lg:ml-auto"
+        >
+          Digital experiences made for thriving communities.
+        </p>
+
+        <div
+          class="mt-6 flex gap-3 lg:justify-end"
+          aria-label="Helpful links"
+        >
+          @for (link of helpfulLinks; track link.path) {
+            <a
+              [routerLink]="link.path"
+              class="flex size-11 items-center justify-center
+                     rounded-full border border-white/70
+                     bg-white/10 transition-colors
+                     hover:bg-white/20"
+              [attr.aria-label]="link.ariaLabel"
+            >
+              <svg
+                [lucideIcon]="link.icon"
+                class="size-5"
+                [strokeWidth]="1.8"
+                aria-hidden="true"
+              ></svg>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="liquid-glass mt-10 flex flex-col gap-4
+             rounded-2xl px-5 py-4 text-sm
+             text-slate-900 sm:flex-row
+             sm:items-center sm:justify-between"
+    >
+      <p>© {{ currentYear }} Kaizen. All rights reserved.</p>
+
+      <div class="flex flex-wrap gap-x-5 gap-y-2">
+        @for (link of legalLinks; track link.path) {
+          <a [routerLink]="link.path" class="hover:underline">
+            {{ link.label }}
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</footer>
+
+========== src/app/core/layout/footer/footer.model.ts ==========
+import type { LucideIconData } from '@lucide/angular';
+
+export interface FooterLink {
+  label: string;
+  path: string;
+}
+
+export interface FooterLinkGroup {
+  title: string;
+  links: readonly FooterLink[];
+}
+
+export interface FooterHelpfulLink extends FooterLink {
+  ariaLabel: string;
+  icon: LucideIconData;
+}
+
+========== src/app/core/layout/footer/footer.spec.ts ==========
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Footer } from './footer';
+
+describe('Footer', () => {
+  let component: Footer;
+  let fixture: ComponentFixture<Footer>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Footer],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(Footer);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+========== src/app/core/layout/footer/footer.ts ==========
+import {
+  ChangeDetectionStrategy,
+  Component,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LucideDynamicIcon } from '@lucide/angular';
+import {
+  FOOTER_HELPFUL_LINKS,
+  FOOTER_LEGAL_LINKS,
+  FOOTER_LINK_GROUPS,
+} from './footer.config';
+
+@Component({
+  imports: [
+    RouterLink,
+    LucideDynamicIcon,
+  ],
+  selector: 'app-footer',
+  styleUrl: './footer.css',
+  templateUrl: './footer.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Footer {
+  protected readonly currentYear = new Date().getFullYear();
+  protected readonly linkGroups = FOOTER_LINK_GROUPS;
+  protected readonly helpfulLinks = FOOTER_HELPFUL_LINKS;
+  protected readonly legalLinks = FOOTER_LEGAL_LINKS;
+}
+
+========== src/app/core/layout/navbar/navbar.config.ts ==========
+import type { NavItem } from './navbar.model';
+
+export const NAV_ITEMS: readonly NavItem[] = [
+  {
+    label: 'Solutions',
+    children: [
+      { label: 'Overview', path: '/solutions' },
+      { label: 'Task Management', path: '/solutions/tasks' },
+    ],
+  },
+  {
+    label: 'Working with Kaizen',
+    path: '/working-with-kaizen',
+  },
+  {
+    label: 'Our Cities',
+    path: '/our-cities',
+  },
+  {
+    label: 'Resources',
+    children: [
+      { label: 'Guides', path: '/resources/guides' },
+      { label: 'FAQ', path: '/resources/faq' },
+    ],
+  },
+  {
+    label: 'Company',
+    children: [
+      { label: 'About Us', path: '/company/about' },
+      { label: 'Contact', path: '/company/contact' },
+    ],
+  },
+];
+
+========== src/app/core/layout/navbar/navbar.css ==========
+
+@reference "tailwindcss";
+
+/* ================================
+   NAVBAR CONTAINER
+================================ */
+
+.navbar-shell {
+  @apply fixed inset-x-0 top-0 z-50
+  w-full text-slate-900;
+
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    backdrop-filter 240ms ease;
+}
+
+.navbar-shell.liquid-glass {
+  border-width: 0 0 1px;
+}
+
+@media (min-width: 1024px) {
+  .navbar-menu.liquid-glass {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ================================
+   NAVIGATION LINKS
+================================ */
+
+.navbar-link {
+  @apply inline-flex w-full items-center
+  gap-1.5 rounded-md px-2.5 py-2
+  text-sm font-medium text-slate-900
+  transition-colors duration-200;
+}
+
+.navbar-link:hover {
+  @apply bg-black/5;
+}
+
+/* ================================
+   DROPDOWN SUMMARY
+================================ */
+
+.navbar-summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.navbar-summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ================================
+   DROPDOWN LINKS
+================================ */
+
+.navbar-dropdown-link {
+  @apply block rounded-lg px-3 py-2
+  text-sm text-slate-800
+  transition-colors duration-200;
+}
+
+.navbar-dropdown-link:hover {
+  @apply bg-slate-100;
+}
+
+/* ================================
+   ACTIVE NAVIGATION LINK
+================================ */
+
+.navbar-link-active {
+  @apply bg-black/10;
+}
+
+/* ================================
+   CALL TO ACTION BUTTON
+================================ */
+
+.navbar-cta {
+  @apply inline-flex items-center justify-center
+  rounded-sm bg-[#202020] px-6 py-2.5
+  text-sm font-semibold text-white
+  transition-colors duration-200;
+}
+
+.navbar-cta:hover {
+  @apply bg-[#363636];
+}
+
+/* ================================
+   ACCESSIBILITY
+================================ */
+
+.navbar-link:focus-visible,
+.navbar-dropdown-link:focus-visible,
+.navbar-cta:focus-visible {
+  @apply outline-2 outline-offset-2
+  outline-slate-900;
+}
+
+@media (max-width: 640px) {
+  .navbar-cta {
+    @apply px-4 py-2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-link,
+  .navbar-dropdown-link,
+  .navbar-cta,
+  .navbar-shell {
+    transition: none;
+  }
+}
+
+========== src/app/core/layout/navbar/navbar.html ==========
+<header
+  class="navbar-shell"
+  [class.liquid-glass]="scrolled()"
+>
+  <div
+    class="site-container flex min-h-[74px]
+           items-center justify-between gap-6"
+  >
+    <a
+      routerLink="/"
+      class="inline-flex shrink-0 items-center gap-2.5"
+      aria-label="Kaizen home"
+      (click)="closeMobile()"
+    >
+      <span
+        class="flex size-8 items-center justify-center
+               rounded-md bg-slate-900 text-xl
+               font-black text-white"
+        aria-hidden="true"
+      >
+        K
+      </span>
+
+      <span
+        class="text-[22px] font-medium tracking-tight
+               text-slate-900"
+      >
+        Kaizen
+      </span>
+    </a>
+
+    <nav
+      id="primary-navigation"
+      aria-label="Primary navigation"
+      [class.hidden]="!mobileOpen()"
+      (keydown.escape)="closeMobile()"
+      class="navbar-menu liquid-glass
+             absolute inset-x-0 top-full z-50
+             rounded-b-xl p-4 shadow-lg
+             lg:static lg:flex lg:flex-1
+             lg:justify-center lg:rounded-none
+             lg:bg-transparent lg:p-0 lg:shadow-none"
+    >
+      <ul
+        class="flex flex-col gap-1
+               lg:flex-row lg:items-center lg:gap-3"
+      >
+        @for (item of navItems; track item.label) {
+          <li>
+            @if (item.children) {
+              <!-- Dropdown -->
+              <details #dropdown class="group relative">
+                <summary
+                  class="navbar-link navbar-summary"
+                >
+                  <span>{{ item.label }}</span>
+
+                  <svg
+                    lucideChevronDown
+                    class="size-3 transition-transform
+                           duration-200
+                           group-open:rotate-180"
+                    aria-hidden="true"
+                  ></svg>
+                </summary>
+
+                <ul
+                  class="mt-1 rounded-lg border
+                         border-black/10 bg-white p-1.5
+                         shadow-sm
+                         lg:absolute lg:left-0 lg:top-full
+                         lg:z-50 lg:mt-2 lg:w-56
+                         lg:rounded-xl lg:shadow-xl"
+                >
+                  @for (
+                    child of item.children;
+                    track child.path
+                    ) {
+                    <li>
+                      <a
+                        [routerLink]="child.path"
+                        routerLinkActive="navbar-link-active"
+                        ariaCurrentWhenActive="page"
+                        class="navbar-dropdown-link"
+                        (click)="
+                          dropdown.open = false;
+                          closeMobile()
+                        "
+                      >
+                        {{ child.label }}
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </details>
+            } @else {
+              <!-- Normal navigation link -->
+              <a
+                [routerLink]="item.path"
+                routerLinkActive="navbar-link-active"
+                ariaCurrentWhenActive="page"
+                class="navbar-link"
+                (click)="closeMobile()"
+              >
+                {{ item.label }}
+              </a>
+            }
+          </li>
+        }
+
+        <li class="pt-2 sm:hidden">
+          <a
+            routerLink="/dashboard"
+            class="navbar-cta w-full"
+            (click)="closeMobile()"
+          >
+            Get started
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-3">
+      <a
+        routerLink="/dashboard"
+        class="navbar-cta hidden sm:inline-flex"
+      >
+        Get started
+      </a>
+
+      <button
+        type="button"
+        class="inline-flex size-10 items-center
+               justify-center rounded-lg
+               text-slate-900
+               hover:bg-black/5
+               focus-visible:outline-2
+               focus-visible:outline-offset-2
+               lg:hidden"
+        [attr.aria-expanded]="mobileOpen()"
+        [attr.aria-label]="
+          mobileOpen() ? 'Close menu' : 'Open menu'
+        "
+        aria-controls="primary-navigation"
+        (click)="toggleMobile()"
+      >
+        @if (mobileOpen()) {
+          <svg lucideX class="size-6" aria-hidden="true"></svg>
+        } @else {
+          <svg lucideMenu class="size-6" aria-hidden="true"></svg>
+        }
+      </button>
+    </div>
+  </div>
+</header>
+
+========== src/app/core/layout/navbar/navbar.model.ts ==========
+export interface NavChild {
+  label: string;
+  path: string;
+}
+
+export interface NavItem {
+  label: string;
+  path?: string;
+  children?: readonly NavChild[];
+}
+
+========== src/app/core/layout/navbar/navbar.spec.ts ==========
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Navbar } from './navbar';
+
+describe('Navbar', () => {
+  let component: Navbar;
+  let fixture: ComponentFixture<Navbar>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Navbar],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(Navbar);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+========== src/app/core/layout/navbar/navbar.ts ==========
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  afterNextRender,
+  signal,
+} from '@angular/core';
+
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  LucideChevronDown,
+  LucideMenu,
+  LucideX,
+} from '@lucide/angular';
+import { NAV_ITEMS } from './navbar.config';
+
+@Component({
+  selector: 'app-navbar',
+  standalone: true,
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    LucideChevronDown,
+    LucideMenu,
+    LucideX,
+  ],
+  templateUrl: './navbar.html',
+  styleUrl: './navbar.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Navbar {
+  protected readonly navItems = NAV_ITEMS;
+  protected readonly mobileOpen = signal(false);
+  protected readonly scrolled = signal(false);
+
+  constructor() {
+    afterNextRender(() => this.updateScrollState());
+  }
+
+  @HostListener('window:scroll')
+  protected updateScrollState(): void {
+    this.scrolled.set(window.scrollY > 12);
+  }
+
+  protected toggleMobile(): void {
+    this.mobileOpen.update((open) => !open);
+  }
+
+  protected closeMobile(): void {
+    this.mobileOpen.set(false);
+  }
+}
+
+========== src/app/core/layout/sidebar/auth-button-skeleton/auth-button-skeleton.css ==========
+
+========== src/app/core/layout/sidebar/auth-button-skeleton/auth-button-skeleton.html ==========
+<div
+  class="flex h-10 w-full items-center gap-3 rounded-xl bg-slate-50 px-3 motion-safe:animate-pulse"
+  [class.justify-center]="collapsed()"
+  aria-hidden="true"
+>
+  <span class="size-[18px] shrink-0 rounded-md bg-slate-200"></span>
+
+  @if (!collapsed()) {
+    <span class="h-3.5 w-16 rounded bg-slate-200"></span>
+  }
+</div>
+
+========== src/app/core/layout/sidebar/auth-button-skeleton/auth-button-skeleton.ts ==========
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-auth-button-skeleton',
+  templateUrl: './auth-button-skeleton.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'block w-full',
+    role: 'status',
+    'aria-label': 'Loading account action',
+  },
+})
+export class AuthButtonSkeleton {
+  readonly collapsed = input(false);
+}
+
+========== src/app/core/layout/sidebar/sidebar.config.ts ==========
+import {
+  LucideCalendarDays,
+  LucideChevronsRight,
+  LucideListTodo,
+  LucideLogIn,
+  LucideLogOut,
+  LucideSettings,
+  LucideStickyNote,
+  LucideUserRound,
+} from '@lucide/angular';
+import type {
+  SidebarActionItem,
+  SidebarListItem,
+  SidebarTagItem,
+  SidebarTaskItem,
+} from './sidebar.model';
+
+export const SIDEBAR_TASK_ITEMS: readonly SidebarTaskItem[] = [
+  {
+    id: 'upcoming',
+    label: 'Upcoming',
+    path: '/dashboard/upcoming',
+    icon: LucideChevronsRight.icon,
+    badge: 12,
+  },
+  {
+    id: 'today',
+    label: 'Today',
+    path: '/dashboard/today',
+    icon: LucideListTodo.icon,
+    badge: 5,
+  },
+  {
+    id: 'calendar',
+    label: 'Calendar',
+    path: '/dashboard/calendar',
+    icon: LucideCalendarDays.icon,
+  },
+  {
+    id: 'sticky-wall',
+    label: 'Sticky Wall',
+    path: '/dashboard/sticky-wall',
+    icon: LucideStickyNote.icon,
+  },
+];
+
+export const SIDEBAR_LIST_ITEMS: readonly SidebarListItem[] = [
+  {
+    id: 'personal',
+    label: 'Personal',
+    colorClass: 'bg-rose-400',
+    badge: 3,
+  },
+  {
+    id: 'work',
+    label: 'Work',
+    colorClass: 'bg-cyan-400',
+    badge: 6,
+  },
+  {
+    id: 'list-1',
+    label: 'List 1',
+    colorClass: 'bg-yellow-400',
+    badge: 3,
+  },
+];
+
+export const SIDEBAR_TAG_ITEMS: readonly SidebarTagItem[] = [
+  { id: 'tag-1', label: 'Tag 1', active: true },
+  { id: 'tag-2', label: 'Tag 2' },
+];
+
+export function getSidebarActionItems(isAuthenticated: boolean): readonly SidebarActionItem[] {
+  return [
+    {
+      id: 'settings',
+      label: 'Settings',
+      icon: LucideSettings.icon,
+      path: '/dashboard/settings',
+    },
+    ...(isAuthenticated
+      ? [
+          {
+            id: 'profile',
+            label: 'Profile',
+            icon: LucideUserRound.icon,
+            path: '/dashboard/profile',
+          },
+          {
+            id: 'sign-out',
+            label: 'Sign out',
+            icon: LucideLogOut.icon,
+          },
+        ]
+      : [
+          {
+            id: 'sign-in',
+            label: 'Sign in',
+            icon: LucideLogIn.icon,
+          },
+        ]),
+  ];
+}
+
+========== src/app/core/layout/sidebar/sidebar.css ==========
+:host {
+  display: block;
+  flex: none;
+  width: fit-content;
+}
+
+@media (max-width: 1023px) {
+  :host {
+    position: relative;
+    z-index: 40;
+    width: 84px;
+    min-width: 84px;
+  }
+
+  .dashboard-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 40;
+  }
+
+  :host.sidebar-is-expanded .dashboard-sidebar {
+    box-shadow: 12px 0 28px rgb(15 23 42 / 14%);
+  }
+}
+
+.sidebar-scrollbar {
+  scrollbar-color: rgb(148 163 184 / 65%) transparent;
+  scrollbar-width: thin;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(148 163 184 / 65%);
+}
+
+========== src/app/core/layout/sidebar/sidebar.html ==========
+<aside
+  class="dashboard-sidebar sticky top-0 flex h-svh shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white px-5 py-6 text-slate-900 transition-[width,padding] duration-300"
+  [ngClass]="collapsed() ? 'w-[84px] px-3' : 'w-[272px]'"
+  aria-label="Dashboard sidebar"
+>
+  <div
+    class="flex items-center gap-3"
+    [class.justify-between]="!collapsed()"
+    [class.justify-center]="collapsed()"
+    [class.px-2]="!collapsed()"
+    [class.pr-1]="collapsed()"
+  >
+    @if (!collapsed()) {
+    <h1 class="text-2xl font-[700] tracking-[-0.035em]">Menu</h1>
+    }
+
+    <button
+      type="button"
+      class="flex size-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      [class.ml-auto]="!collapsed()"
+      [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="toggleCollapsed()"
+    >
+      @if (collapsed()) {
+      <svg lucidePanelLeftOpen class="size-5" aria-hidden="true"></svg>
+      } @else {
+      <svg lucidePanelLeftClose class="size-5" aria-hidden="true"></svg>
+      }
+    </button>
+  </div>
+
+  <label
+    class="mt-5 flex h-11 items-center gap-3 rounded-xl border border-transparent px-3 text-slate-500 transition-colors focus-within:border-slate-300 focus-within:bg-slate-50"
+    [class.justify-center]="collapsed()"
+  >
+    <span class="sr-only">Search dashboard menu</span>
+    <svg lucideSearch class="size-5 shrink-0" aria-hidden="true"></svg>
+    @if (!collapsed()) {
+    <input
+      type="search"
+      class="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500"
+      placeholder="Search"
+      autocomplete="off"
+      [value]="searchQuery()"
+      (input)="updateSearch($event)"
+    />
+    }
+  </label>
+
+  <nav
+    class="sidebar-scrollbar mt-7 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1"
+    aria-label="Task navigation"
+  >
+    <div>
+      @if (!collapsed()) {
+      <h2 class="px-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-700">Tasks</h2>
+      }
+
+      <ul class="mt-2 space-y-1">
+        @for (item of taskItems | sidebarSearch: searchQuery(); track item.id) {
+        <li>
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="bg-slate-100 font-semibold"
+            #taskLink="routerLinkActive"
+            class="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+            [class.justify-center]="collapsed()"
+            [attr.aria-current]="taskLink.isActive ? 'page' : null"
+            [attr.aria-label]="collapsed() ? item.label : null"
+          >
+            <svg
+              [lucideIcon]="item.icon"
+              class="size-[18px] shrink-0 text-slate-600"
+              aria-hidden="true"
+            ></svg>
+            @if (!collapsed()) {
+            <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+            @if (item.badge !== undefined) {
+            <span
+              class="flex min-w-7 items-center justify-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold"
+            >
+              {{ item.badge }}
+            </span>
+            } }
+          </a>
+        </li>
+        }
+      </ul>
+    </div>
+
+    <div class="mt-7">
+      @if (!collapsed()) {
+      <h2 class="px-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-700">Lists</h2>
+      }
+
+      <ul class="mt-2 space-y-1">
+        @for (item of listItems | sidebarSearch: searchQuery(); track item.id) {
+        <li>
+          <button
+            type="button"
+            class="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+            [class.bg-slate-100]="activeListId() === item.id"
+            [class.justify-center]="collapsed()"
+            [attr.aria-pressed]="activeListId() === item.id"
+            [attr.aria-label]="collapsed() ? item.label : null"
+            (click)="selectList(item.id)"
+          >
+            <span
+              class="size-4 shrink-0 rounded-[5px]"
+              [ngClass]="item.colorClass"
+              aria-hidden="true"
+            ></span>
+            @if (!collapsed()) {
+            <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+            @if (item.badge !== undefined) {
+            <span
+              class="flex min-w-7 items-center justify-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold"
+            >
+              {{ item.badge }}
+            </span>
+            } }
+          </button>
+        </li>
+        }
+
+        <li>
+          <button
+            type="button"
+            class="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+            [class.justify-center]="collapsed()"
+            aria-label="Add new list"
+          >
+            <svg lucidePlus class="size-[18px] shrink-0 text-slate-600" aria-hidden="true"></svg>
+            @if (!collapsed()) {
+            <span>Add New List</span>
+            }
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    @if (!collapsed()) {
+    <div class="mt-7">
+      <h2 class="px-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-700">Tags</h2>
+
+      <div class="mt-3 flex flex-wrap gap-2 px-1">
+        @for (tag of tagItems; track tag.id) {
+        <button
+          type="button"
+          class="rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          [ngClass]="
+                tag.active ? 'bg-cyan-100 hover:bg-cyan-200' : 'bg-slate-100 hover:bg-slate-200'
+              "
+        >
+          {{ tag.label }}
+        </button>
+        }
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        >
+          <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
+          Add Tag
+        </button>
+      </div>
+    </div>
+    } @else {
+    <div class="mt-7 flex justify-center text-slate-600" aria-label="Tags">
+      <svg lucideTags class="size-5" aria-hidden="true"></svg>
+    </div>
+    }
+
+    <ul class="mt-auto space-y-1 border-t border-slate-200 pt-4">
+      @for (item of actionItems(); track item.id) {
+      <li>
+        @if (item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="bg-slate-100"
+          class="flex items-center gap-3 rounded-xl p-3 cursor-pointer"
+        >
+          <svg [lucideIcon]="item.icon" aria-hidden="true"></svg>
+          @if (!collapsed()) { {{ item.label }} }
+        </a>
+        } @else {
+        <button
+          type="button"
+          (click)="handleAction(item.id)"
+          class="flex w-full items-center gap-3 rounded-xl p-3 cursor-pointer"
+        >
+          <svg [lucideIcon]="item.icon" aria-hidden="true"></svg>
+          @if (!collapsed()) { {{ item.label }} }
+        </button>
+        }
+      </li>
+      }
+    </ul>
+  </nav>
+</aside>
+
+<app-logout-dialog
+  [(open)]="logoutDialogOpen"
+/>
+========== src/app/core/layout/sidebar/sidebar.model.ts ==========
+import type { LucideIconData } from '@lucide/angular';
+
+export interface SidebarTaskItem {
+  id: string;
+  label: string;
+  path: string;
+  icon: LucideIconData;
+  badge?: number;
+}
+
+export interface SidebarListItem {
+  id: string;
+  label: string;
+  colorClass: string;
+  badge?: number;
+}
+
+export interface SidebarTagItem {
+  id: string;
+  label: string;
+  active?: boolean;
+}
+
+export interface SidebarActionItem {
+  id: string;
+  label: string;
+  icon: LucideIconData;
+  path?: string;
+}
+
+========== src/app/core/layout/sidebar/sidebar-search.pipe.ts ==========
+import { Pipe, PipeTransform } from '@angular/core';
+
+interface SearchableSidebarItem {
+  label: string;
+}
+
+@Pipe({
+  name: 'sidebarSearch',
+  standalone: true,
+})
+export class SidebarSearchPipe implements PipeTransform {
+  transform<T extends SearchableSidebarItem>(
+    items: readonly T[],
+    query: string,
+  ): readonly T[] {
+    const normalizedQuery = query.trim().toLowerCase();
+
+    if (!normalizedQuery) return items;
+
+    return items.filter((item) =>
+      item.label.toLowerCase().includes(normalizedQuery),
+    );
+  }
+}
+
+========== src/app/core/layout/sidebar/sidebar.spec.ts ==========
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { AuthSessionService } from '../../auth/auth-session.service';
+import type { AuthStatus } from '../../auth/auth-session.model';
+import { Sidebar } from './sidebar';
+
+describe('Sidebar', () => {
+  let component: Sidebar;
+  let fixture: ComponentFixture<Sidebar>;
+  const authStatus = signal<AuthStatus>('checking');
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Sidebar],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthSessionService,
+          useValue: { status: authStatus },
+        },
+      ],
+    }).compileComponents();
+
+    authStatus.set('checking');
+    fixture = TestBed.createComponent(Sidebar);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('replaces the sign-out action with its skeleton while the session is checking', () => {
+    expect(fixture.nativeElement.querySelector('app-auth-button-skeleton')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).not.toContain('Sign out');
+
+    authStatus.set('authenticated');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-auth-button-skeleton')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Sign out');
+  });
+});
+
+========== src/app/core/layout/sidebar/sidebar.ts ==========
+import { JsonPipe, NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  LucideDynamicIcon,
+  LucidePanelLeftClose,
+  LucidePanelLeftOpen,
+  LucidePlus,
+  LucideSearch,
+  LucideTags,
+} from '@lucide/angular';
+import { AuthSessionService } from '../../auth/auth-session.service';
+import {
+  getSidebarActionItems,
+  SIDEBAR_LIST_ITEMS,
+  SIDEBAR_TAG_ITEMS,
+  SIDEBAR_TASK_ITEMS,
+} from './sidebar.config';
+import { SidebarSearchPipe } from './sidebar-search.pipe';
+import { AuthDialogState } from '../../../features/auth/auth-dialog/auth-dialog.state';
+import { LogoutDialog } from '../../../features/auth/logout-dialog/logout-dialog';
+
+@Component({
+  imports: [
+    NgClass,
+    RouterLink,
+    RouterLinkActive,
+    LucideDynamicIcon,
+    LucidePanelLeftClose,
+    LucidePanelLeftOpen,
+    LucidePlus,
+    LucideSearch,
+    LucideTags,
+    SidebarSearchPipe,
+    LogoutDialog,
+  ],
+  selector: 'app-sidebar',
+  styleUrl: './sidebar.css',
+  templateUrl: './sidebar.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.sidebar-is-collapsed]': 'collapsed()',
+    '[class.sidebar-is-expanded]': '!collapsed()',
+  },
+})
+export class Sidebar {
+  protected readonly authSession = inject(AuthSessionService);
+  protected readonly authDialogService = inject(AuthDialogState);
+  protected readonly taskItems = SIDEBAR_TASK_ITEMS;
+  protected readonly listItems = SIDEBAR_LIST_ITEMS;
+  protected readonly tagItems = SIDEBAR_TAG_ITEMS;
+  protected readonly activeListId = signal<string | null>(null);
+  protected readonly collapsed = signal(false);
+  protected readonly searchQuery = signal('');
+  protected readonly logoutDialogOpen = signal(false);
+  protected readonly actionItems = computed(() =>
+    getSidebarActionItems(this.authSession.isAuthenticated()),
+  );
+
+  protected handleAction(id: string): void {
+    switch (id) {
+      case 'sign-in':
+        this.authDialogService.show('login');
+        break;
+
+      case 'sign-out':
+        this.logoutDialogOpen.set(true);
+        break;
+    }
+  }
+
+  protected toggleCollapsed(): void {
+    this.collapsed.update((collapsed) => !collapsed);
+  }
+
+  protected updateSearch(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  protected selectList(id: string): void {
+    this.activeListId.set(id);
+  }
+}
+
+========== src/app/core/notifications/notification.model.ts ==========
+export type NotificationType = 'success' | 'error' | 'info' | 'warning';
+
+export interface NotificationData {
+  message: string;
+  type: NotificationType;
+}
+
+========== src/app/core/notifications/notification.service.ts ==========
+import { inject, Injectable } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import type { NotificationType } from './notification.model';
+import { NotificationToast } from './notification-toast/notification-toast';
+
+@Injectable({ providedIn: 'root' })
+export class NotificationService {
+  private readonly snackBar = inject(MatSnackBar);
+
+  private show(message: string, type: NotificationType): void {
+    this.snackBar.openFromComponent(NotificationToast, {
+      data: { message, type },
+      horizontalPosition: 'end',
+      verticalPosition: 'bottom',
+      panelClass: [
+        'taskflow-toast',
+        `snackbar-${type}`,
+      ],
+      announcementMessage: message,
+      politeness: type === 'error' ? 'assertive' : 'polite',
+      duration: 5000
+    });
+  }
+
+  success(message: string): void {
+    this.show(message, 'success');
+  }
+
+  error(message: string): void {
+    this.show(message, 'error');
+  }
+
+  info(message: string): void {
+    this.show(message, 'info');
+  }
+
+  warning(message: string): void {
+    this.show(message, 'warning');
+  }
+}
+
+========== src/app/core/notifications/notification-toast/notification-toast.css ==========
+:host {
+  display: block;
+  width: 100%;
+}
+
+.toast-close {
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-radius: 6px;
+  padding: 3px 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 150ms, color 150ms;
+}
+
+.toast-close:hover {
+  background: #ffffff;
+  color: #111827;
+}
+
+.toast-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+========== src/app/core/notifications/notification-toast/notification-toast.html ==========
+<div
+  class="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-white"
+>
+  <svg
+    [lucideIcon]="icon"
+    [size]="20"
+    class="shrink-0"
+    aria-hidden="true"
+  ></svg>
+
+  <span class="min-w-0 flex-1 wrap-break-word text-sm">
+    {{ data.message }}
+  </span>
+
+  <button
+    type="button"
+    class="toast-close shrink-0"
+    (click)="dismiss()"
+  >
+    Close
+  </button>
+</div>
+========== src/app/core/notifications/notification-toast/notification-toast.ts ==========
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+
+import { MAT_SNACK_BAR_DATA, MatSnackBarRef, MatSnackBarModule } from '@angular/material/snack-bar';
+
+import {
+  LucideDynamicIcon,
+  LucideCircleCheck,
+  LucideCircleX,
+  LucideTriangleAlert,
+  LucideInfo,
+} from '@lucide/angular';
+
+import type { NotificationData } from '../notification.model';
+
+const ICONS = {
+  success: LucideCircleCheck,
+  error: LucideCircleX,
+  warning: LucideTriangleAlert,
+  info: LucideInfo,
+};
+
+@Component({
+  selector: 'app-notification-toast',
+  imports: [MatSnackBarModule, LucideDynamicIcon],
+  templateUrl: './notification-toast.html',
+  styleUrl: './notification-toast.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class NotificationToast {
+  protected readonly data = inject<NotificationData>(MAT_SNACK_BAR_DATA);
+
+  protected readonly icon = ICONS[this.data.type];
+
+  private readonly snackBarRef = inject(MatSnackBarRef<NotificationToast>);
+
+  protected dismiss(): void {
+    this.snackBarRef.dismiss();
+  }
+}
+
+========== src/app/core/security/csrf.service.ts ==========
+import { HttpClient, HttpXsrfTokenExtractor } from '@angular/common/http';
+
+import { inject, Injectable } from '@angular/core';
+
+import { finalize, map, Observable, of, shareReplay } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class CsrfService {
+  private readonly http = inject(HttpClient);
+  private readonly xsrf = inject(HttpXsrfTokenExtractor);
+
+  private pendingRequest$: Observable<void> | null = null;
+
+  getToken(): string | null {
+    return this.xsrf.getToken();
+  }
+
+  initialize(): Observable<void> {
+    if (this.getToken()) {
+      return of(void 0);
+    }
+
+    return this.refresh();
+  }
+
+  refresh(): Observable<void> {
+    if (this.pendingRequest$) {
+      return this.pendingRequest$;
+    }
+
+    this.pendingRequest$ = this.http
+      .get(`${environment.backend}/csrf/`, {
+        withCredentials: true,
+      })
+      .pipe(
+        map(() => void 0),
+        finalize(() => {
+          this.pendingRequest$ = null;
+        }),
+        shareReplay({
+          bufferSize: 1,
+          refCount: false,
+        }),
+      );
+
+    return this.pendingRequest$;
+  }
+}
+
+========== src/app/features/auth/auth-dialog/auth-dialog.css ==========
+dialog {
+  width: min(calc(100% - 48px), 430px);
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  border: 1px solid rgb(226 232 240 / 80%);
+  border-radius: 24px;
+  padding: 44px 32px 30px;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 24px 70px rgb(15 23 42 / 22%);
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 28%);
+  backdrop-filter: blur(4px);
+}
+
+.close-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.close-button:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.close-button:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.close-button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+
+@media (max-width: 480px) {
+  dialog {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 44px 20px 24px;
+  }
+}
+
+========== src/app/features/auth/auth-dialog/auth-dialog.html ==========
+<dialog #dialog [attr.aria-label]="ariaLabel()" (cancel)="closeDialog($event)">
+  <button type="button" class="close-button" aria-label="Close dialog" (click)="closeDialog()">
+    <svg lucideX aria-hidden="true"></svg>
+  </button>
+
+  <ng-content />
+</dialog>
+
+========== src/app/features/auth/auth-dialog/auth-dialog.spec.ts ==========
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LoginForm } from '../login-form/login-form';
+import { RegisterForm } from '../register-form/register-form';
+import { AuthDialog } from './auth-dialog';
+
+@Component({
+  imports: [AuthDialog, LoginForm, RegisterForm],
+  template: `
+    <app-auth-dialog [(open)]="open">
+      @if (showLogin()) {
+        <app-login-form (registerRequested)="showLogin.set(false)" />
+      } @else {
+        <app-register-form (loginRequested)="showLogin.set(true)" />
+      }
+    </app-auth-dialog>
+  `,
+})
+class AuthDialogHost {
+  readonly open = signal(false);
+  readonly showLogin = signal(false);
+}
+
+describe('AuthDialog', () => {
+  let fixture: ComponentFixture<AuthDialogHost>;
+  let dialog: HTMLDialogElement;
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AuthDialogHost);
+    fixture.detectChanges();
+    dialog = fixture.nativeElement.querySelector('dialog');
+
+    // jsdom does not implement the native modal methods.
+    dialog.showModal = () => (dialog.open = true);
+    dialog.close = () => (dialog.open = false);
+
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+  });
+
+  it('projects both auth forms and lets the host switch between them', () => {
+    expect(dialog.querySelector('app-register-form input[type="email"]')).toBeTruthy();
+
+    dialog.querySelector<HTMLButtonElement>('app-register-form .form-switch button')!.click();
+    fixture.detectChanges();
+
+    const loginForm = dialog.querySelector('app-login-form')!;
+    const password = loginForm.querySelector<HTMLInputElement>('input[name="password"]')!;
+    expect(password.type).toBe('password');
+    loginForm.querySelector<HTMLButtonElement>('.password-toggle')!.click();
+    fixture.detectChanges();
+    expect(password.type).toBe('text');
+
+    loginForm.querySelector<HTMLButtonElement>('.form-switch button')!.click();
+    fixture.detectChanges();
+
+    expect(dialog.querySelector('app-register-form')).toBeTruthy();
+    expect(dialog.open).toBe(true);
+  });
+
+  it('updates the host when dismissed through the close button or Escape', () => {
+    dialog.querySelector<HTMLButtonElement>('.close-button')!.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(dialog.open).toBe(false);
+
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    const cancel = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(cancel);
+    fixture.detectChanges();
+
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(dialog.open).toBe(false);
+  });
+});
+
+========== src/app/features/auth/auth-dialog/auth-dialog.state.ts ==========
+import { Injectable, signal } from '@angular/core';
+
+@Injectable()
+export class AuthDialogState {
+  readonly open = signal(false);
+
+  private readonly activeForm = signal<'login' | 'register'>('login');
+  readonly form = this.activeForm.asReadonly();
+
+  show(form: 'login' | 'register' = 'login'): void {
+    this.activeForm.set(form);
+    this.open.set(true);
+  }
+}
+
+========== src/app/features/auth/auth-dialog/auth-dialog.ts ==========
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  model,
+  viewChild,
+} from '@angular/core';
+import { LucideX } from '@lucide/angular';
+
+@Component({
+  selector: 'app-auth-dialog',
+  imports: [LucideX],
+  templateUrl: './auth-dialog.html',
+  styleUrl: './auth-dialog.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AuthDialog {
+  readonly open = model(false);
+  readonly ariaLabel = input('Account');
+
+  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+
+  constructor() {
+    effect(() => {
+      const dialog = this.dialog()?.nativeElement;
+      const open = this.open();
+
+      if (!dialog || dialog.open === open) return;
+
+      if (open) {
+        dialog.showModal();
+      } else {
+        dialog.close();
+      }
+    });
+  }
+
+  protected async closeDialog(event?: Event): Promise<void>  {
+    event?.preventDefault();
+    this.open.set(false);
+  }
+}
+
+========== src/app/features/auth/auth-form.css ==========
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+}
+
+.field svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke-width: 1.8;
+}
+
+.form-header {
+  text-align: center;
+}
+
+.form-header h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.form-header p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.field {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 0 14px;
+  color: #64748b;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.field:focus-within {
+  border-color: #64748b;
+  box-shadow: 0 0 0 3px rgb(100 116 139 / 12%);
+}
+
+.field label {
+  display: flex;
+  min-width: 0;
+  min-height: 46px;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+
+.field input {
+  align-self: stretch;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #0f172a;
+  font: inherit;
+  font-size: 14px;
+}
+
+.field input::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
+.password-toggle {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.submit-button,
+.google-button {
+  min-height: 48px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  border: 1px solid #202020;
+  background: #202020;
+  color: #fff;
+}
+
+.submit-button:hover {
+  background: #363636;
+}
+
+.submit-button:disabled {
+  background: #404040;
+  border-color: #404040;
+  color: #d1d5db;
+  cursor: not-allowed;
+}
+
+.submit-button:active,
+.google-button:active {
+  transform: translateY(1px);
+}
+
+.divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  height: 1px;
+  background: #e2e8f0;
+}
+
+.google-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+}
+
+.google-button:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.form-switch {
+  margin: 20px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.form-switch button {
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #0f172a;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+========== src/app/features/auth/data-access/auth.mutations.ts ==========
+import { gql } from 'apollo-angular';
+
+export const REGISTER_MUTATION = gql`
+  mutation Register($input: RegistrationInput!) {
+    register(inputRg: $input) {
+      id
+      username
+      email
+    }
+  }
+`;
+
+export const LOGIN_MUTATION = gql`
+  mutation Login($input: LoginInput!) {
+    login(inputLogin: $input) {
+      username
+    }
+  }
+`;
+
+export const LOGOUT_MUTATION = gql`
+  mutation Logout {
+    logout
+  }
+`;
+
+========== src/app/features/auth/data-access/auth.queries.ts ==========
+import { gql } from 'apollo-angular';
+
+export const ME_QUERY = gql`
+  query Me{
+    me{
+      username
+      email
+    }
+  }
+`;
+========== src/app/features/auth/data-access/auth.service.ts ==========
+import { inject, Injectable } from '@angular/core';
+import { Apollo } from 'apollo-angular';
+import { map, type Observable } from 'rxjs';
+
+import { LOGIN_MUTATION, LOGOUT_MUTATION, REGISTER_MUTATION } from './auth.mutations';
+import type {
+  RegisterInput,
+  RegisterMutationResult,
+  LoginInput,
+  LoginMutationResult,
+} from '../models/register.model';
+import { AuthUser, MeQueryResult } from '../models/user.model';
+import { ME_QUERY } from './auth.queries';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly apollo = inject(Apollo);
+
+  register(input: RegisterInput): Observable<RegisterMutationResult['register']> {
+    return this.apollo
+      .mutate<RegisterMutationResult, { input: RegisterInput }>({
+        mutation: REGISTER_MUTATION,
+        variables: { input },
+        fetchPolicy: 'no-cache',
+      })
+      .pipe(
+        map(({ data }) => {
+          if (!data?.register) {
+            throw new Error('Registration response is missing.');
+          }
+
+          return data.register;
+        }),
+      );
+  }
+
+  login(input: LoginInput): Observable<LoginMutationResult['login']> {
+    return this.apollo
+      .mutate<LoginMutationResult, { input: LoginInput }>({
+        mutation: LOGIN_MUTATION,
+        variables: { input },
+        fetchPolicy: 'no-cache',
+      })
+      .pipe(
+        map(({ data }) => {
+          if (!data?.login) {
+            throw new Error('Login response is missing.');
+          }
+
+          return data.login;
+        }),
+      );
+  }
+
+  logout(): Observable<boolean> {
+    return this.apollo
+      .mutate<{ logout: boolean }>({
+        mutation: LOGOUT_MUTATION,
+        fetchPolicy: 'no-cache',
+      })
+      .pipe(
+        map(({ data }) => {
+          if (data?.logout == null) {
+            throw new Error('Logout response is missing.');
+          }
+
+          return data.logout;
+        }),
+      );
+  }
+
+  getCurrentUser(): Observable<AuthUser | null> {
+    return this.apollo
+      .query<MeQueryResult>({
+        query: ME_QUERY,
+        fetchPolicy: 'network-only',
+      })
+      .pipe(map(({ data }) => data?.me ?? null));
+  }
+}
+
+========== src/app/features/auth/login-form/login-form.css ==========
+.submit-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+}
+
+========== src/app/features/auth/login-form/login-form.html ==========
+<header class="form-header">
+  <h2>Log in</h2>
+</header>
+
+<form class="auth-form" [formRoot]="loginForm">
+  <div class="field">
+    <label>
+      <span class="sr-only">Email</span>
+      <svg lucideMail aria-hidden="true"></svg>
+      <input
+        type="email"
+        [formField]="loginForm.email"
+        placeholder="Email"
+        autocomplete="username"
+      />
+      @if (loginForm.email().touched() && loginForm.email().invalid()) { @for (error of
+      loginForm.email().errors(); track $index) {
+      <p class="field-error" role="alert">{{ error.message }}</p>
+      } }
+    </label>
+  </div>
+
+  <div class="field">
+    <label>
+      <span class="sr-only">Password</span>
+      <svg lucideLockKeyhole aria-hidden="true"></svg>
+      <input
+        [type]="passwordVisible() ? 'text' : 'password'"
+        [formField]="loginForm.password"
+        placeholder="Password"
+        autocomplete="current-password"
+      />
+      @if (loginForm.password().touched() && loginForm.password().invalid()) { @for (error of
+      loginForm.password().errors(); track $index) {
+      <p class="field-error" role="alert">{{ error.message }}</p>
+      } }
+    </label>
+    <button
+      type="button"
+      class="password-toggle"
+      [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+      (click)="togglePasswordVisibility()"
+    >
+      <svg lucideEye aria-hidden="true"></svg>
+    </button>
+  </div>
+
+  @for (error of loginForm().errors(); track $index) {
+  <p class="field-error" role="alert">{{ error.message }}</p>
+  }
+
+  <button type="submit" class="submit-button" [disabled]="loginForm().submitting()">
+    @if (loginForm().submitting()) {
+    <app-loading-spinner label="Logging in" color="#ffffff" />
+    <span>Log in</span>
+    } @else { Log in }
+  </button>
+</form>
+
+<div class="divider" aria-hidden="true">or</div>
+
+<button type="button" class="google-button" (click)="loginWithGoogle()">
+  <img src="/icons/google.svg" alt="" width="24" height="24" />
+  Log in with Google
+</button>
+
+<p class="form-switch">
+  Need an account?
+  <button type="button" (click)="openRegister()">Register</button>
+</p>
+
+========== src/app/features/auth/login-form/login-form.ts ==========
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { LucideEye, LucideLockKeyhole, LucideMail } from '@lucide/angular';
+import { NotificationService } from '../../../core/notifications/notification.service';
+import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
+import { AuthSessionService } from '../../../core/auth/auth-session.service';
+import { environment } from '../../../../environments/environment';
+
+@Component({
+  selector: 'app-login-form',
+  imports: [FormField, FormRoot, LucideEye, LucideLockKeyhole, LucideMail, LoadingSpinner],
+  templateUrl: './login-form.html',
+  styleUrls: ['../auth-form.css', './login-form.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LoginForm {
+  private readonly authSession = inject(AuthSessionService);
+  private readonly notif = inject(NotificationService);
+  readonly loginSucceeded = output<void>();
+  protected readonly passwordVisible = signal(false);
+  readonly registerRequested = output<void>();
+  protected readonly loginModel = signal({
+    email: '',
+    password: '',
+  });
+
+  protected readonly loginForm = form(
+    this.loginModel,
+    (path) => {
+      required(path.email, { message: 'Email is required.' });
+      email(path.email, { message: 'Enter a valid email address.' });
+      required(path.password, { message: 'Password is required.' });
+    },
+    {
+      submission: {
+        action: async (form) => {
+          try {
+            await this.authSession.signIn(form().value());
+            this.loginSucceeded.emit();
+            this.notif.success('Welcome back!');
+            return;
+          } catch {
+            const msg = 'Unable to log in. Check your credentials';
+            this.notif.error(msg);
+            return {
+              kind: 'serverError',
+              message: msg,
+            };
+          }
+        },
+      },
+    },
+  );
+
+  protected togglePasswordVisibility(): void {
+    this.passwordVisible.update((visible) => !visible);
+  }
+
+  protected loginWithGoogle(): void {
+    window.location.href = `${environment.backend}/accounts/google/login/`
+  }
+
+  protected openRegister(): void {
+    this.registerRequested.emit();
+  }
+}
+
+========== src/app/features/auth/logout-dialog/logout-dialog.css ==========
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+}
+
+.dialog-header {
+  text-align: center;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.dialog-header p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.dialog-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.dialog-actions svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
+.sign-out-button {
+  border: 1px solid #202020;
+  background: #202020;
+  color: #fff;
+}
+
+.sign-out-button:hover {
+  background: #363636;
+}
+
+.cancel-button {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+}
+
+.cancel-button:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.dialog-actions button:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+========== src/app/features/auth/logout-dialog/logout-dialog.html ==========
+<app-auth-dialog [(open)]="open" ariaLabel="Sign out">
+  <header class="dialog-header">
+    <h2>Sign out?</h2>
+    <p>Are you sure you want to sign out of your account?</p>
+  </header>
+
+  <div class="dialog-actions">
+    <button type="button" class="cancel-button" [disabled]="loading()" (click)="open.set(false)">
+      <svg lucideX aria-hidden="true"></svg>
+      Cancel
+    </button>
+
+    <button type="button" class="sign-out-button" [disabled]="loading()" (click)="logout()">
+      @if (loading()) {
+      <app-loading-spinner label="Signing out" color="#ffffff" />
+      <span>Signing out...</span>
+      } @else {
+      <svg lucideLogOut aria-hidden="true"></svg>
+      Sign out }
+    </button>
+  </div>
+</app-auth-dialog>
+
+========== src/app/features/auth/logout-dialog/logout-dialog.spec.ts ==========
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LogoutDialog } from './logout-dialog';
+
+describe('LogoutDialog', () => {
+  let component: LogoutDialog;
+  let fixture: ComponentFixture<LogoutDialog>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LogoutDialog],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(LogoutDialog);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+========== src/app/features/auth/logout-dialog/logout-dialog.ts ==========
+import { Component, inject, model, signal } from '@angular/core';
+import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
+import { NotificationService } from '../../../core/notifications/notification.service';
+import { AuthSessionService } from '../../../core/auth/auth-session.service';
+import { LucideLogOut, LucideX } from '@lucide/angular';
+import { AuthDialog } from '../auth-dialog/auth-dialog';
+
+@Component({
+  selector: 'app-logout-dialog',
+  imports: [AuthDialog, LucideLogOut, LucideX, LoadingSpinner],
+  styleUrl: './logout-dialog.css',
+  templateUrl: './logout-dialog.html',
+})
+export class LogoutDialog {
+  private readonly authSession = inject(AuthSessionService);
+  private readonly notif = inject(NotificationService);
+
+  readonly open = model(false);
+  protected readonly loading = signal(false);
+
+  protected async logout(): Promise<void> {
+    if (this.loading()) return;
+
+    this.loading.set(true);
+
+    try {
+      await this.authSession.logout();
+
+      this.open.set(false);
+      this.notif.success('You have been logged out successfully.');
+    } catch {
+      this.notif.error('Unable to log out. Please try again.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+}
+
+========== src/app/features/auth/models/register.model.ts ==========
+export interface RegisterInput {
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface RegisterMutationResult {
+  register: {
+    id: number;
+    username: string;
+    email: string;
+  };
+}
+
+export interface LoginMutationResult {
+  login: {
+    id: number;
+    username: string;
+    email: string;
+  };
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+
+========== src/app/features/auth/models/user.model.ts ==========
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
+}
+
+export interface MeQueryResult {
+  me: AuthUser | null;
+}
+========== src/app/features/auth/register-form/register-form.html ==========
+<header class="form-header">
+  <h2>Create account</h2>
+  <p>Register to get started</p>
+</header>
+
+<form class="auth-form" [formRoot]="registerForm">
+  <div class="field">
+    <label>
+      <span class="sr-only">Username</span>
+
+      <svg lucideUserRound aria-hidden="true"></svg>
+
+      <input
+        [formField]="registerForm.username"
+        type="text"
+        placeholder="Username"
+        autocomplete="username"
+      />
+
+      @if (registerForm.username().touched() && registerForm.username().invalid()) { @for (error of
+      registerForm.username().errors(); track $index) {
+      <p class="field-error" role="alert">{{ error.message }}</p>
+      } }
+    </label>
+  </div>
+
+  <div class="field">
+    <label>
+      <span class="sr-only">Email</span>
+
+      <svg lucideMail aria-hidden="true"></svg>
+
+      <input
+        [formField]="registerForm.email"
+        type="email"
+        placeholder="Email"
+        autocomplete="email"
+      />
+
+      @if (registerForm.email().touched() && registerForm.email().invalid()) { @for (error of
+      registerForm.email().errors(); track $index) {
+      <p class="field-error" role="alert">{{ error.message }}</p>
+      } }
+    </label>
+  </div>
+
+  <div class="field">
+    <label>
+      <span class="sr-only">Password</span>
+
+      <svg lucideLockKeyhole aria-hidden="true"></svg>
+
+      <input
+        [formField]="registerForm.password"
+        [type]="passwordVisible() ? 'text' : 'password'"
+        placeholder="Password"
+        autocomplete="new-password"
+      />
+
+      @if (registerForm.password().touched() && registerForm.password().invalid()) { @for (error of
+      registerForm.password().errors(); track $index) {
+      <p class="field-error" role="alert">{{ error.message }}</p>
+      } }
+    </label>
+
+    <button
+      type="button"
+      class="password-toggle"
+      [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+      (click)="togglePasswordVisibility()"
+    >
+      <svg lucideEye aria-hidden="true"></svg>
+    </button>
+  </div>
+
+  @for (error of registerForm().errors(); track $index) {
+  <p class="field-error" role="alert">{{ error.message }}</p>
+  }
+
+  <button type="submit" class="submit-button" [disabled]="registerForm().submitting()">
+    @if (registerForm().submitting()) {
+    <app-loading-spinner label="Creating account" color="#ffffff" />
+    <span>Register</span>
+    } @else { Register }
+  </button>
+</form>
+
+<div class="divider" aria-hidden="true">or</div>
+
+<button type="button" class="google-button" (click)="registerWithGoogle()">
+  <img src="/icons/google.svg" alt="" width="24" height="24" />
+  Register with Google
+</button>
+
+<p class="form-switch">
+  Already have an account?
+
+  <button type="button" (click)="openLogin()">Log in</button>
+</p>
+
+========== src/app/features/auth/register-form/register-form.spec.ts ==========
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RegisterForm } from './register-form';
+
+describe('RegisterForm', () => {
+  let component: RegisterForm;
+  let fixture: ComponentFixture<RegisterForm>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RegisterForm],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(RegisterForm);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+========== src/app/features/auth/register-form/register-form.ts ==========
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+
+import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+
+import { LucideEye, LucideLockKeyhole, LucideMail, LucideUserRound } from '@lucide/angular';
+
+import { AuthSessionService } from '../../../core/auth/auth-session.service';
+import { NotificationService } from '../../../core/notifications/notification.service';
+import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
+import { environment as env } from '../../../../environments/environment';
+
+@Component({
+  selector: 'app-register-form',
+  imports: [
+    FormField,
+    FormRoot,
+    LucideEye,
+    LucideLockKeyhole,
+    LucideMail,
+    LucideUserRound,
+    LoadingSpinner,
+  ],
+  templateUrl: './register-form.html',
+  styleUrl: '../auth-form.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RegisterForm {
+  readonly loginRequested = output<void>();
+
+  private readonly authSession = inject(AuthSessionService);
+  private readonly notif = inject(NotificationService);
+  readonly registerSucceeded = output<void>();
+
+  protected readonly passwordVisible = signal(false);
+
+  protected readonly registerModel = signal({
+    email: '',
+    password: '',
+    username: '',
+  });
+
+  protected readonly registerForm = form(
+    this.registerModel,
+    (path) => {
+      required(path.username, {
+        message: 'Username is required.',
+      });
+
+      required(path.email, {
+        message: 'Email is required.',
+      });
+
+      email(path.email, {
+        message: 'Enter a valid email address.',
+      });
+
+      required(path.password, {
+        message: 'Password is required.',
+      });
+    },
+    {
+      submission: {
+        action: async (field) => {
+          try {
+            await this.authSession.register(field().value());
+            this.registerSucceeded.emit();
+            this.notif.success('Account created successfully!');
+            return;
+          } catch {
+            const message = 'Unable to create your account.';
+
+            this.notif.error(message);
+
+            return {
+              kind: 'serverError',
+              message,
+            };
+          }
+        },
+      },
+    },
+  );
+
+  protected togglePasswordVisibility(): void {
+    this.passwordVisible.update((visible) => !visible);
+  }
+
+  protected registerWithGoogle(): void {
+    window.location.href = `${env.backend}/accounts/google/login/`
+  }
+
+  protected openLogin(): void {
+    this.loginRequested.emit();
+  }
+}
+
+========== src/environments/environment.development.ts ==========
+export const environment = {
+  production: false,
+  backend: 'http://localhost:8000',
+  graphqlUrl: 'http://localhost:8000/graphql/',
+};
+
+========== src/environments/environment.ts ==========
+declare const BACKEND_API: string;
+
+export const environment = {
+  production: true,
+  backend: BACKEND_API,
+  graphqlUrl: `${BACKEND_API}/graphql/`,
+};
+========== AUTHENTICATION REFERENCES ==========
+src/app/app.config.ts:15:import { CsrfService } from './core/security/csrf.service';
+src/app/app.config.ts:17:import { AuthSessionService } from './core/auth/auth-session.service';
+src/app/app.config.ts:35:      const csrfService = inject(CsrfService);
+src/app/app.config.ts:36:      const authSession = inject(AuthSessionService);
+src/app/core/auth/auth-session.service.ts:5:import { AuthService } from '../../features/auth/data-access/auth.service';
+src/app/core/auth/auth-session.service.ts:13:export class AuthSessionService {
+src/app/core/auth/auth-session.service.ts:14:  private readonly authService = inject(AuthService);
+src/app/core/interceptors/csrf-recovery.interceptor.ts:6:import { CsrfService } from '../security/csrf.service';
+src/app/core/interceptors/csrf-recovery.interceptor.ts:10:  const csrfService = inject(CsrfService);
+src/app/core/layout/sidebar/sidebar.spec.ts:4:import { AuthSessionService } from '../../auth/auth-session.service';
+src/app/core/layout/sidebar/sidebar.spec.ts:19:          provide: AuthSessionService,
+src/app/core/layout/sidebar/sidebar.ts:12:import { AuthSessionService } from '../../auth/auth-session.service';
+src/app/core/layout/sidebar/sidebar.ts:47:  protected readonly authSession = inject(AuthSessionService);
+src/app/core/security/csrf.service.ts:10:export class CsrfService {
+src/app/features/auth/data-access/auth.service.ts:16:export class AuthService {
+src/app/features/auth/login-form/login-form.ts:6:import { AuthSessionService } from '../../../core/auth/auth-session.service';
+src/app/features/auth/login-form/login-form.ts:17:  private readonly authSession = inject(AuthSessionService);
+src/app/features/auth/login-form/login-form.ts:60:    window.location.href = `${environment.backend}/accounts/google/login/`
+src/app/features/auth/register-form/register-form.ts:7:import { AuthSessionService } from '../../../core/auth/auth-session.service';
+src/app/features/auth/register-form/register-form.ts:30:  private readonly authSession = inject(AuthSessionService);
+src/app/features/auth/register-form/register-form.ts:89:    window.location.href = `${env.backend}/accounts/google/login/`
+src/app/features/auth/logout-dialog/logout-dialog.ts:4:import { AuthSessionService } from '../../../core/auth/auth-session.service';
+src/app/features/auth/logout-dialog/logout-dialog.ts:15:  private readonly authSession = inject(AuthSessionService);
+========== NGINX CONFIGURATION ==========
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/index.html /index.html;
+        add_header Cache-Control "no-cache";
+    }
+}
+========== DOCKER CONFIGURATION ==========
+FROM node:24-slim AS build
+
+WORKDIR /app
+
+ARG BACKEND_API
+
+COPY package.json yarn.lock ./
+
+RUN yarn install --frozen-lockfile
+
+COPY . .
+
+RUN test -n "$BACKEND_API" && \
+    yarn build --configuration production \
+    --define "BACKEND_API='$BACKEND_API'"
+
+FROM nginx:stable-alpine
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+COPY --from=build /app/dist/to-do/browser/ /usr/share/nginx/html/
+
+EXPOSE 80========== PROXY CONFIGURATION ==========

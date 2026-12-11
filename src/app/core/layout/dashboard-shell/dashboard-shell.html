@@ -8,15 +8,25 @@
 </div>
 
 <app-auth-dialog [(open)]="authDialog.open">
-  @if (authDialog.open()) { @if (authDialog.form() === 'login') {
-  <app-login-form
-    (registerRequested)="authDialog.show('register')"
-    (loginSucceeded)="authDialog.open.set(false)"
-  />
-  } @else {
-  <app-register-form
-    (loginRequested)="authDialog.show('login')"
-    (registerSucceeded)="authDialog.open.set(false)"
-  />
-  } }
+  @if (authDialog.open()) {
+    @switch (authDialog.form()) {
+      @case ('login') {
+        <app-login-form
+          (registerRequested)="authDialog.show('register')"
+          (loginSucceeded)="authDialog.open.set(false)"
+          (verificationRequested)="authDialog.show('verify-email')" />
+      }
+      @case ('register') {
+        <app-register-form
+          (loginRequested)="authDialog.show('login')"
+          (registerSucceeded)="authDialog.open.set(false)"
+          (verificationRequested)="authDialog.show('verify-email')" />
+      }
+      @case ('verify-email') {
+        <app-verify-email-form
+          (verificationSucceeded)="authDialog.open.set(false)"
+          (loginRequested)="authDialog.show('login')" />
+      }
+    }
+  }
 </app-auth-dialog>
