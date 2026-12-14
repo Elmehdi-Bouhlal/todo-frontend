@@ -67,3 +67,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Reviewed accessibility considerations for main components. -->
 
 <!-- Brainstorming ideas for improving the UI layout. -->
+
+<!-- Explored new ideas for the front-end architecture. -->
