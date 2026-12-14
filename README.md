@@ -65,3 +65,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Reviewed the codebase and added some clarifying notes. -->
 
 <!-- Reviewed accessibility considerations for main components. -->
+
+<!-- Brainstorming ideas for improving the UI layout. -->
