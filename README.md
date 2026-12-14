@@ -71,3 +71,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Explored new ideas for the front-end architecture. -->
 
 <!-- Minor updates to documentation and inline comments. -->
+
+<!-- Working on improving the overall user experience. -->
