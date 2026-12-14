@@ -69,3 +69,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Brainstorming ideas for improving the UI layout. -->
 
 <!-- Explored new ideas for the front-end architecture. -->
+
+<!-- Minor updates to documentation and inline comments. -->
