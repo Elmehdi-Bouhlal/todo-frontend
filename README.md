@@ -79,3 +79,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Added notes about project goals and milestones. -->
 
 <!-- Updated README with latest project progress notes. -->
+
+<!-- Cleaned up some legacy code from early development. -->
