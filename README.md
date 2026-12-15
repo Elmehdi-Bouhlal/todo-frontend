@@ -85,3 +85,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Added notes about project goals and milestones. -->
 
 <!-- Reviewed accessibility considerations for main components. -->
+
+<!-- Thinking about performance improvements on initial load. -->
