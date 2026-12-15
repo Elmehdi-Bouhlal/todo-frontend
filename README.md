@@ -73,3 +73,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Minor updates to documentation and inline comments. -->
 
 <!-- Working on improving the overall user experience. -->
+
+<!-- Investigated potential improvements for component reuse. -->
