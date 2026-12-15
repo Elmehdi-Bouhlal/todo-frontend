@@ -89,3 +89,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Thinking about performance improvements on initial load. -->
 
 <!-- Reviewed best practices for React component design. -->
+
+<!-- Refactored some components for better readability. -->
