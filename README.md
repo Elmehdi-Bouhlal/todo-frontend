@@ -109,3 +109,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Added notes about project goals and milestones. -->
 
 <!-- Noted some ideas for the next sprint. -->
+
+<!-- Updated README with latest project progress notes. -->
