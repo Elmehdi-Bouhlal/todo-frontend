@@ -119,3 +119,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Improved project structure and cleaned up unused files. -->
 
 <!-- Investigated potential improvements for component reuse. -->
+
+<!-- Cleaned up some legacy code from early development. -->
