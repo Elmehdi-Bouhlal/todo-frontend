@@ -121,3 +121,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Investigated potential improvements for component reuse. -->
 
 <!-- Cleaned up some legacy code from early development. -->
+
+<!-- Documented some known issues to address later. -->
