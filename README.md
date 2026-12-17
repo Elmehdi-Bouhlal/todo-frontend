@@ -105,3 +105,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Thinking about better state management approaches. -->
 
 <!-- Added notes about project goals and milestones. -->
+
+<!-- Added notes about project goals and milestones. -->
