@@ -123,3 +123,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Cleaned up some legacy code from early development. -->
 
 <!-- Documented some known issues to address later. -->
+
+<!-- Considering a better folder structure for scalability. -->
