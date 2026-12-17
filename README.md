@@ -117,3 +117,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Brainstorming ideas for improving the UI layout. -->
 
 <!-- Improved project structure and cleaned up unused files. -->
+
+<!-- Investigated potential improvements for component reuse. -->
