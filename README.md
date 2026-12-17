@@ -111,3 +111,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Noted some ideas for the next sprint. -->
 
 <!-- Updated README with latest project progress notes. -->
+
+<!-- Investigated potential improvements for component reuse. -->
