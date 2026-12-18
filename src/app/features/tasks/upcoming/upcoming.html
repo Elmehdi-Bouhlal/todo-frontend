@@ -43,38 +43,26 @@
     } }
   </div>
 
-  @if (state().loading) {
-  <div class="mt-10 space-y-4" aria-label="Loading upcoming tasks">
-    @for (placeholder of [1, 2, 3]; track placeholder) {
-    <div class="h-28 animate-pulse rounded-2xl bg-slate-100"></div>
-    }
-  </div>
-  } @else if (state().error) {
-  <div
-    class="mt-10 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800"
-    role="alert"
-  >
-    Upcoming tasks could not be loaded.
-  </div>
-  } @else {
+  @if (state | async; as lists) {
   <div class="mt-8 space-y-8">
-    @for ( group of (state().data?.groups | upcomingTaskFilter: selectedFilter()); track group.id )
+    @for ( group of (lists | upcomingTaskFilter: selectedFilter()); track group.id )
     {
     <section [attr.aria-labelledby]="group.id + '-title'">
       <div class="flex items-end justify-between gap-4 px-1">
         <div>
           <h2 [id]="group.id + '-title'" class="text-xl font-bold tracking-[-0.025em] sm:text-2xl">
-            {{ group.title }}
+            {{ group.label }}
           </h2>
           <p class="mt-0.5 text-sm text-slate-500">
             {{ group.tasks.length }} {{ group.tasks.length === 1 ? 'task' : 'tasks' }}
           </p>
         </div>
-        <p class="pb-1 text-sm font-medium text-slate-500">{{ group.dateLabel }}</p>
       </div>
 
       <ul class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         @for (task of group.tasks; track task.id) {
+        @let taskId = task.id.toString();
+        @let completed = completedTasks().get(taskId) ?? task.isCompleted;
         <li
           class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 not-last:border-b not-last:border-slate-200 sm:grid-cols-[auto_minmax(0,1fr)_140px_auto] sm:gap-4"
         >
@@ -82,12 +70,12 @@
             type="button"
             appTaskCompletionToggle
             class="flex size-5 items-center justify-center rounded-md border border-slate-300 text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-            [taskId]="task.id"
+            [taskId]="taskId"
             [taskTitle]="task.title"
-            [completed]="completedTaskIds().has(task.id)"
+            [completed]="completed"
             (taskCompletionChange)="updateTaskCompletion($event)"
           >
-            @if (completedTaskIds().has(task.id)) {
+            @if (completed) {
             <svg lucideCheck class="size-3.5" aria-hidden="true"></svg>
             }
           </button>
@@ -95,35 +83,35 @@
           <div class="min-w-0">
             <p
               class="truncate text-sm font-semibold sm:text-base"
-              [class.line-through]="completedTaskIds().has(task.id)"
-              [class.text-slate-400]="completedTaskIds().has(task.id)"
+              [class.line-through]="completed"
+              [class.text-slate-400]="completed"
             >
               {{ task.title }}
             </p>
             <div class="mt-1 flex items-center gap-2 sm:hidden">
               <span
                 class="size-3.5 rounded-[4px]"
-                [style.background-color]="task.list.color"
+                [style.background-color]="group.color ?? '#94a3b8'"
                 aria-hidden="true"
               ></span>
-              <span class="text-xs text-slate-600">{{ task.list.label }}</span>
+              <span class="text-xs text-slate-600">{{ group.label }}</span>
             </div>
           </div>
 
           <div class="hidden items-center gap-2 sm:flex">
             <span
               class="size-3.5 rounded-[4px]"
-              [style.background-color]="task.list.color"
+              [style.background-color]="group.color ?? '#94a3b8'"
               aria-hidden="true"
             ></span>
-            <span class="text-sm font-medium text-slate-700"> {{ task.list.label }} </span>
+            <span class="text-sm font-medium text-slate-700"> {{ group.label }} </span>
           </div>
 
           <button
             type="button"
             class="flex size-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
             [attr.aria-label]="'Open ' + task.title"
-            (click)="openTask(task)"
+            (click)="openTask(task, group)"
           >
             <svg lucideChevronRight class="size-5" aria-hidden="true"></svg>
           </button>
@@ -139,6 +127,12 @@
     </div>
     }
   </div>
+  } @else {
+  <div class="mt-10 space-y-4" aria-label="Loading upcoming tasks">
+    @for (placeholder of [1, 2, 3]; track placeholder) {
+    <div class="h-28 animate-pulse rounded-2xl bg-slate-100"></div>
+    }
+  </div>
   }
 </section>
 
@@ -149,18 +143,19 @@
   (closed)="closeTask()"
 >
   <div slideOverActions class="flex items-center gap-0.5">
+    @let favorite = favoriteTasks().get(selectedTask()?.id ?? '') ?? selectedTask()?.favorite ?? false;
     <button
       type="button"
       class="flex size-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
-      [class.text-yellow-500]="favoriteTaskIds().has(selectedTask()?.id ?? '')"
-      [attr.aria-pressed]="favoriteTaskIds().has(selectedTask()?.id ?? '')"
+      [class.text-yellow-500]="favorite"
+      [attr.aria-pressed]="favorite"
       aria-label="Favorite task"
       (click)="toggleFavorite()"
     >
       <svg
         lucideStar
         class="size-5"
-        [class.fill-yellow-400]="favoriteTaskIds().has(selectedTask()?.id ?? '')"
+        [class.fill-yellow-400]="favorite"
         aria-hidden="true"
       ></svg>
     </button>

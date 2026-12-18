@@ -10,6 +10,12 @@ export interface ListTask {
   isCompleted: boolean;
   dueDate: string | null;
   favorite: boolean;
+  tags?: readonly ListTaskTag[];
+}
+
+export interface ListTaskTag {
+  id: string | number;
+  label: string;
 }
 
 export interface ListWithTasks extends List {

@@ -1,4 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { defer, finalize, type Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class GlobalLoadingService {
@@ -14,5 +15,13 @@ export class GlobalLoadingService {
     } finally {
       this.pending.update((count) => count - 1);
     }
+  }
+
+  trackObservable<T>(operation: () => Observable<T>): Observable<T> {
+    return defer(() => {
+      this.pending.update((count) => count + 1);
+
+      return defer(operation).pipe(finalize(() => this.pending.update((count) => count - 1)));
+    });
   }
 }

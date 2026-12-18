@@ -8,11 +8,10 @@ import { VerifyEmailForm } from '../../../features/auth/verify-email-form/verify
 import { AuthSessionService } from '../../auth/auth-session.service';
 import { NotificationService } from '../../notifications/notification.service';
 import { Sidebar } from '../sidebar/sidebar';
-import { GlobalSpinner } from '../../../shared/ui/global-spinner/global-spinner';
 
 @Component({
   selector: 'app-dashboard-shell',
-  imports: [RouterOutlet, Sidebar, AuthDialog, LoginForm, RegisterForm, VerifyEmailForm, GlobalSpinner],
+  imports: [RouterOutlet, Sidebar, AuthDialog, LoginForm, RegisterForm, VerifyEmailForm],
   providers: [AuthDialogState],
   templateUrl: './dashboard-shell.html',
   styleUrl: './dashboard-shell.css',

@@ -1,7 +1,4 @@
-import type {
-  UpcomingFilter,
-  UpcomingPageState,
-} from './upcoming.model';
+import type { UpcomingFilter } from './upcoming.model';
 
 export const UPCOMING_FILTERS: readonly UpcomingFilter[] = [
   { id: 'all', label: 'All' },
@@ -10,9 +7,3 @@ export const UPCOMING_FILTERS: readonly UpcomingFilter[] = [
   { id: 'later', label: 'Later' },
   { id: 'custom', label: 'Custom' },
 ];
-
-export const UPCOMING_INITIAL_STATE: UpcomingPageState = {
-  data: null,
-  loading: true,
-  error: false,
-};

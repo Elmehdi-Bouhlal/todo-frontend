@@ -1,5 +1,5 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   LucideCalendarDays,
@@ -10,19 +10,21 @@ import {
   LucideStar,
   LucideTrash,
 } from '@lucide/angular';
-import { catchError, map, of, startWith } from 'rxjs';
+import { ListService } from '../../lists/data-access/list.service';
+import type { List, ListTask } from '../../lists/models/list.model';
+import { GlobalLoadingService } from '../../../shared/ui/global-spinner/global-loading.service';
 import { SlideOver } from '../../../shared/ui/slide-over/slide-over';
-import { TaskService } from '../data-access/task.service';
 import { TaskCompletionToggleDirective } from '../directives/task-completion-toggle.directive';
-import type { TaskCompletionChange, TaskDetails, UpcomingTask } from '../models/task.model';
+import type { TaskCompletionChange, TaskDetails } from '../models/task.model';
 import { TaskForm } from '../task-form/task-form';
-import type { UpcomingFilterId, UpcomingPageState } from './upcoming.model';
-import { UPCOMING_FILTERS, UPCOMING_INITIAL_STATE } from './upcoming.config';
+import type { UpcomingFilterId } from './upcoming.model';
+import { UPCOMING_FILTERS } from './upcoming.config';
 import { UpcomingFilterPipe } from './upcoming-filter.pipe';
 import { DatePicker, type SelectedDateRange } from '../../../shared/ui/date-picker/date-picker';
 
 @Component({
   imports: [
+    AsyncPipe,
     RouterLink,
     LucideCalendarDays,
     LucideCheck,
@@ -43,30 +45,16 @@ import { DatePicker, type SelectedDateRange } from '../../../shared/ui/date-pick
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Upcoming {
-  private readonly taskService = inject(TaskService);
+  private readonly listService = inject(ListService);
+  private readonly globalLoading = inject(GlobalLoadingService);
 
   protected readonly filters = UPCOMING_FILTERS;
   protected readonly selectedFilter = signal<UpcomingFilterId>('all');
-  protected readonly completedTaskIds = signal<ReadonlySet<string>>(new Set());
-  protected readonly favoriteTaskIds = signal<ReadonlySet<string>>(new Set());
-  protected readonly selectedTask = signal<UpcomingTask | null>(null);
-  protected readonly state = toSignal(
-    this.taskService.getUpcomingTasks().pipe(
-      map((data): UpcomingPageState => ({
-        data,
-        loading: false,
-        error: false,
-      })),
-      startWith(UPCOMING_INITIAL_STATE),
-      catchError(() =>
-        of<UpcomingPageState>({
-          data: null,
-          loading: false,
-          error: true,
-        }),
-      ),
-    ),
-    { initialValue: UPCOMING_INITIAL_STATE },
+  protected readonly completedTasks = signal<ReadonlyMap<string, boolean>>(new Map());
+  protected readonly favoriteTasks = signal<ReadonlyMap<string, boolean>>(new Map());
+  protected readonly selectedTask = signal<TaskDetails | null>(null);
+  protected readonly state = this.globalLoading.trackObservable(() =>
+    this.listService.getListsWithTasks(),
   );
 
   protected selectFilter(filter: UpcomingFilterId, event?: SelectedDateRange): void {
@@ -77,25 +65,21 @@ export class Upcoming {
   }
 
   protected updateTaskCompletion(change: TaskCompletionChange): void {
-    this.completedTaskIds.update((currentIds) => {
-      const updatedIds = new Set(currentIds);
-
-      if (change.completed) {
-        updatedIds.add(change.taskId);
-      } else {
-        updatedIds.delete(change.taskId);
-      }
-
-      return updatedIds;
-    });
+    this.completedTasks.update((tasks) => new Map(tasks).set(change.taskId, change.completed));
   }
 
-  protected openTask(task: UpcomingTask): void {
-    this.selectedTask.set(task);
-
-    if (task.favorite) {
-      this.favoriteTaskIds.update((currentIds) => new Set(currentIds).add(task.id));
-    }
+  protected openTask(task: ListTask, list: List): void {
+    this.selectedTask.set({
+      id: String(task.id),
+      title: task.title,
+      completed: this.completedTasks().get(String(task.id)) ?? task.isCompleted,
+      favorite: this.favoriteTasks().get(String(task.id)) ?? task.favorite,
+      dueDate: task.dueDate?.slice(0, 10) ?? '',
+      list: { id: String(list.id), label: list.label, color: list.color ?? '#94a3b8' },
+      tags: (task.tags ?? []).map((tag) => ({ id: String(tag.id), label: tag.label })),
+      description: '',
+      subtasks: [],
+    });
   }
 
   protected closeTask(): void {
@@ -106,17 +90,9 @@ export class Upcoming {
     const task = this.selectedTask();
     if (!task) return;
 
-    this.favoriteTaskIds.update((currentIds) => {
-      const updatedIds = new Set(currentIds);
-
-      if (updatedIds.has(task.id)) {
-        updatedIds.delete(task.id);
-      } else {
-        updatedIds.add(task.id);
-      }
-
-      return updatedIds;
-    });
+    this.favoriteTasks.update((tasks) =>
+      new Map(tasks).set(task.id, !(tasks.get(task.id) ?? task.favorite)),
+    );
   }
 
   protected saveTask(task: TaskDetails): void {

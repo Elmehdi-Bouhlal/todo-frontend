@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import type { TaskGroup, UpcomingTask } from '../models/task.model';
+import type { ListWithTasks } from '../../lists/models/list.model';
 import type { UpcomingFilterId } from './upcoming.model';
 
 @Pipe({
@@ -8,21 +8,24 @@ import type { UpcomingFilterId } from './upcoming.model';
 })
 export class UpcomingFilterPipe implements PipeTransform {
   transform(
-    groups: readonly TaskGroup<UpcomingTask>[] | null | undefined,
+    lists: readonly ListWithTasks[],
     filter: UpcomingFilterId,
-  ): readonly TaskGroup<UpcomingTask>[] {
-    if (!groups) return [];
+  ): readonly ListWithTasks[] {
+    const today = new Date();
+    const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
 
-    return groups
-      .map((group) => ({
-        ...group,
-        tasks: group.tasks.filter((task) => {
+    return lists
+      .map((list) => ({
+        ...list,
+        tasks: list.tasks.filter((task) => {
           if (filter === 'all') return true;
-          if (filter === 'next-7-days') return task.dueInDays <= 7;
-          if (filter === 'next-30-days') return task.dueInDays <= 30;
-          return task.dueInDays > 30;
+          if (!task.dueDate) return false;
+          const dueInDays = (Date.parse(task.dueDate.slice(0, 10)) - todayUtc) / 86_400_000;
+          if (filter === 'next-7-days') return dueInDays <= 7;
+          if (filter === 'next-30-days') return dueInDays <= 30;
+          return dueInDays > 30;
         }),
       }))
-      .filter((group) => group.tasks.length > 0);
+      .filter((list) => list.tasks.length > 0);
   }
 }
