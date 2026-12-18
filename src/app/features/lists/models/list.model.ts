@@ -1,0 +1,21 @@
+export interface List {
+  id: string | number,
+  label: string,
+  color?: string
+}
+
+export interface ListTask {
+  id: string | number;
+  title: string;
+  isCompleted: boolean;
+  dueDate: string | null;
+  favorite: boolean;
+}
+
+export interface ListWithTasks extends List {
+  tasks: readonly ListTask[];
+}
+
+export interface GetListsWithTasksResult {
+  lists: readonly ListWithTasks[];
+}
