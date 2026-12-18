@@ -12,6 +12,10 @@ export const GET_LISTS_WITH_TASKS_QUERY = gql`
         isCompleted
         dueDate
         favorite
+        tags {
+          id
+          label
+        }
       }
     }
   }
