@@ -3,19 +3,21 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of } from 'rxjs';
+import { UPDATE_TASK_MUTATION } from './task.mutations';
 import { GET_TASK_DETAILS_QUERY } from './task.queries';
 import { TaskService } from './task.service';
 
 describe('TaskService', () => {
   let service: TaskService;
   const query = vi.fn();
+  const mutate = vi.fn();
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: Apollo, useValue: { query } },
+        { provide: Apollo, useValue: { query, mutate } },
       ],
     });
 
@@ -43,5 +45,23 @@ describe('TaskService', () => {
 
     await expect(firstValueFrom(service.getTaskDetails(6))).resolves.toEqual(task);
     expect(query).toHaveBeenCalledWith({ query: GET_TASK_DETAILS_QUERY, variables: { taskId: 6 } });
+  });
+
+  it('sends only the supplied changes and returns the updated task', async () => {
+    const changes = { isCompleted: true, dueDate: null };
+    const task = {
+      id: '6',
+      title: 'Review notes',
+      description: '',
+      favorite: false,
+      ...changes,
+    };
+    mutate.mockReturnValue(of({ data: { updateTask: task } }));
+
+    await expect(firstValueFrom(service.updateTask(6, changes))).resolves.toEqual(task);
+    expect(mutate).toHaveBeenCalledWith({
+      mutation: UPDATE_TASK_MUTATION,
+      variables: { taskId: 6, changes },
+    });
   });
 });

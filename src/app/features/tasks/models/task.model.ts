@@ -57,6 +57,30 @@ export interface GetTaskDetailsResult {
   taskDetail: TaskDetail;
 }
 
+export interface UpdateTaskInput {
+  title?: string;
+  description?: string;
+  isCompleted?: boolean;
+  favorite?: boolean;
+  dueDate?: string | null;
+  listId?: number | null;
+  tagIds?: number[];
+}
+
+export interface TaskUpdateRequest {
+  taskId: string;
+  changes: UpdateTaskInput;
+}
+
+export type UpdatedTask = Pick<
+  TaskDetail,
+  'id' | 'title' | 'description' | 'isCompleted' | 'favorite' | 'dueDate'
+>;
+
+export interface UpdateTaskResult {
+  updateTask: UpdatedTask;
+}
+
 export interface UpcomingTask extends TaskDetails {
   dueInDays: number;
 }

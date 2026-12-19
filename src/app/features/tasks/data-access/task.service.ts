@@ -7,7 +7,11 @@ import type {
   GetTaskDetailsResult,
   TaskDetail,
   TaskListResponse,
+  UpdatedTask,
+  UpdateTaskInput,
+  UpdateTaskResult,
 } from '../models/task.model';
+import { UPDATE_TASK_MUTATION } from './task.mutations';
 import { GET_TASK_DETAILS_QUERY } from './task.queries';
 
 const TODAY_TASKS_ENDPOINT = '/mocks/today-tasks.json';
@@ -37,6 +41,24 @@ export class TaskService {
 
   getTodayTasks(): Observable<TaskListResponse> {
     return this.http.get<TaskListResponse>(TODAY_TASKS_ENDPOINT);
+  }
+
+  updateTask(taskId: number, changes: UpdateTaskInput): Observable<UpdatedTask> {
+    return this.injector
+      .get(Apollo)
+      .mutate<UpdateTaskResult, { taskId: number; changes: UpdateTaskInput }>({
+        mutation: UPDATE_TASK_MUTATION,
+        variables: { taskId, changes },
+      })
+      .pipe(
+        map(({ data }) => {
+          if (!data?.updateTask) {
+            throw new Error('Update task response is missing.');
+          }
+
+          return data.updateTask;
+        }),
+      );
   }
 
   getCalendarEvents(): Observable<CalendarEventsResponse> {
