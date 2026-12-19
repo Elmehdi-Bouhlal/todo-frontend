@@ -36,9 +36,13 @@
               panelClass="task-list-select-panel"
               [formField]="taskForm.listId"
               [errorStateMatcher]="listErrorMatcher"
+              (openedChange)="loadListOptions($event)"
             >
               <mat-option value="">No list</mat-option>
-              @for (list of listOptions(); track list.id) {
+              @if (loadingLists()) {
+                <mat-option disabled>Loading lists…</mat-option>
+              }
+              @for (list of availableLists(); track list.id.toString()) {
                 <mat-option [value]="list.id.toString()">
                   <span class="me-2 inline-block size-3 rounded-sm" [style.background-color]="list.color" aria-hidden="true"></span>
                   {{ list.label }}

@@ -12,3 +12,9 @@ export const UPDATE_TASK_MUTATION = gql`
     }
   }
 `;
+
+export const DELETE_TASK_MUTATION = gql`
+  mutation DeleteTask($taskId: Int!) {
+    deleteTask(taskId: $taskId)
+  }
+`;

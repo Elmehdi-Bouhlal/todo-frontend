@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of } from 'rxjs';
-import { UPDATE_TASK_MUTATION } from './task.mutations';
+import { DELETE_TASK_MUTATION, UPDATE_TASK_MUTATION } from './task.mutations';
 import { GET_TASK_DETAILS_QUERY } from './task.queries';
 import { TaskService } from './task.service';
 
@@ -63,5 +63,25 @@ describe('TaskService', () => {
       mutation: UPDATE_TASK_MUTATION,
       variables: { taskId: 6, changes },
     });
+  });
+
+  it.each([true, false])('returns the delete result %s for the requested task', async (deleted) => {
+    mutate.mockReturnValue(of({ data: { deleteTask: deleted } }));
+
+    await expect(firstValueFrom(service.deleteTask(6))).resolves.toBe(deleted);
+    expect(mutate).toHaveBeenLastCalledWith({
+      mutation: DELETE_TASK_MUTATION,
+      variables: { taskId: 6 },
+      update: expect.any(Function),
+    });
+
+    const evict = vi.fn();
+    mutate.mock.lastCall![0].update({ evict }, { data: { deleteTask: deleted } });
+    if (deleted) {
+      expect(evict).toHaveBeenCalledWith({ fieldName: 'lists' });
+      expect(evict).toHaveBeenCalledWith({ fieldName: 'taskDetail', args: { taskId: 6 } });
+    } else {
+      expect(evict).not.toHaveBeenCalled();
+    }
   });
 });

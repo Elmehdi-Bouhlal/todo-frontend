@@ -69,6 +69,16 @@ export class ListService {
     );
   }
 
+  removeTask(taskId: string | number): void {
+    const id = String(taskId);
+    this.listsState.update((lists) =>
+      lists.map((list) => ({
+        ...list,
+        tasks: list.tasks.filter((task) => String(task.id) !== id),
+      })),
+    );
+  }
+
   moveTask(
     taskId: string | number,
     destination: List | null,

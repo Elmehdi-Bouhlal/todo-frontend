@@ -1,3 +1,5 @@
+import type { List } from '../../lists/models/list.model';
+
 export interface TaskListSummary {
   id: string;
   label: string;
@@ -70,6 +72,7 @@ export interface UpdateTaskInput {
 export interface TaskUpdateRequest {
   taskId: string;
   changes: UpdateTaskInput;
+  destination?: List;
 }
 
 export type UpdatedTask = Pick<
@@ -79,6 +82,10 @@ export type UpdatedTask = Pick<
 
 export interface UpdateTaskResult {
   updateTask: UpdatedTask;
+}
+
+export interface DeleteTaskResult {
+  deleteTask: boolean;
 }
 
 export interface UpcomingTask extends TaskDetails {

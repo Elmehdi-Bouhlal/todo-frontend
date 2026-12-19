@@ -166,7 +166,7 @@
       type="button"
       class="flex size-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
       aria-label="Delete task"
-      (click)="closeTask()"
+      (click)="selected && deleteTask(selected.id)"
     >
       <svg lucideTrash class="size-5" aria-hidden="true"></svg>
     </button>
@@ -175,9 +175,8 @@
   @if (selected) {
     <app-task-form
       [task]="selected"
-      [listOptions]="listOptions()"
       (saved)="updateTask($event)"
-      (deleted)="closeTask()"
+      (deleted)="deleteTask($event)"
     />
   }
 </app-slide-over>

@@ -2,11 +2,15 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  DestroyRef,
   effect,
+  inject,
   input,
   output,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, maxLength, pattern, required } from '@angular/forms/signals';
 import type { ErrorStateMatcher } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,7 +20,11 @@ import {
   LucideCheck,
   LucidePlus,
 } from '@lucide/angular';
+import { firstValueFrom } from 'rxjs';
+import { NotificationService } from '../../../core/notifications/notification.service';
 import { DatePicker } from '../../../shared/ui/date-picker/date-picker';
+import { GlobalLoadingService } from '../../../shared/ui/global-spinner/global-loading.service';
+import { ListService } from '../../lists/data-access/list.service';
 import type { List } from '../../lists/models/list.model';
 import { TaskCompletionToggleDirective } from '../directives/task-completion-toggle.directive';
 import type {
@@ -45,10 +53,24 @@ import type {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskForm {
+  private readonly listService = inject(ListService);
+  private readonly globalLoading = inject(GlobalLoadingService);
+  private readonly notifications = inject(NotificationService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly listOptions = signal<readonly List[] | null>(null);
+
   readonly task = input.required<TaskDetail>();
-  readonly listOptions = input<readonly List[]>([]);
   readonly saved = output<TaskUpdateRequest>();
   readonly deleted = output<string>();
+
+  protected readonly loadingLists = signal(false);
+  protected readonly availableLists = computed(() => {
+    const current = this.task().list;
+    const options = this.listOptions() ?? [];
+    return current && !options.some((list) => String(list.id) === String(current.id))
+      ? [current, ...options]
+      : options;
+  });
 
   protected readonly completedSubtaskIds = signal<ReadonlySet<string>>(
     new Set(),
@@ -94,6 +116,22 @@ export class TaskForm {
     });
   }
 
+  protected async loadListOptions(opened: boolean): Promise<void> {
+    if (!opened || this.loadingLists() || this.listOptions() !== null) return;
+
+    this.loadingLists.set(true);
+    try {
+      const lists = await this.globalLoading.track(() =>
+        firstValueFrom(this.listService.getListOptions().pipe(takeUntilDestroyed(this.destroyRef))),
+      );
+      this.listOptions.set(lists);
+    } catch {
+      if (!this.destroyRef.destroyed) this.notifications.error('Unable to load lists.');
+    } finally {
+      this.loadingLists.set(false);
+    }
+  }
+
   protected updateSubtaskCompletion(change: TaskCompletionChange): void {
     this.completedSubtaskIds.update((currentIds) => {
       const updatedIds = new Set(currentIds);
@@ -120,7 +158,8 @@ export class TaskForm {
     }
     if (listId !== String(task.list?.id ?? '')) changes.listId = listId ? Number(listId) : null;
 
-    this.saved.emit({ taskId: task.id, changes });
+    const destination = this.availableLists().find((list) => Number(list.id) === changes.listId);
+    this.saved.emit({ taskId: task.id, changes, ...(destination && { destination }) });
   }
 
   protected deleteTask(): void {

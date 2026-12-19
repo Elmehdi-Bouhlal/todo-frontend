@@ -20,7 +20,6 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { ListService } from '../../lists/data-access/list.service';
-import type { List } from '../../lists/models/list.model';
 import { GlobalLoadingService } from '../../../shared/ui/global-spinner/global-loading.service';
 import { SlideOver } from '../../../shared/ui/slide-over/slide-over';
 import { TaskService } from '../data-access/task.service';
@@ -60,7 +59,6 @@ export class Upcoming implements OnInit {
   protected readonly filters = UPCOMING_FILTERS;
   protected readonly selectedFilter = signal<UpcomingFilterId>('all');
   protected readonly selectedTask = signal<TaskDetail | null>(null);
-  protected readonly listOptions = signal<readonly List[]>([]);
   protected readonly listsWithTasks = computed(() =>
     this.listService.lists().filter((list) => list.tasks.length > 0),
   );
@@ -97,17 +95,13 @@ export class Upcoming implements OnInit {
 
   protected async openTask(taskId: string | number): Promise<void> {
     try {
-      const [task, lists] = await this.globalLoading.track(() =>
-        Promise.all([
-          firstValueFrom(
-            this.taskService
-              .getTaskDetails(Number(taskId))
-              .pipe(takeUntilDestroyed(this.destroyRef)),
-          ),
-          firstValueFrom(this.listService.getListOptions().pipe(takeUntilDestroyed(this.destroyRef))),
-        ]),
+      const task = await this.globalLoading.track(() =>
+        firstValueFrom(
+          this.taskService
+            .getTaskDetails(Number(taskId))
+            .pipe(takeUntilDestroyed(this.destroyRef)),
+        ),
       );
-      this.listOptions.set(lists);
       this.selectedTask.set(task);
     } catch {
       this.notifications.error('Unable to load task details.');
@@ -118,7 +112,27 @@ export class Upcoming implements OnInit {
     this.selectedTask.set(null);
   }
 
-  protected async updateTask({ taskId, changes }: TaskUpdateRequest): Promise<void> {
+  protected async deleteTask(taskId: string): Promise<void> {
+    try {
+      const deleted = await this.globalLoading.track(() =>
+        firstValueFrom(
+          this.taskService.deleteTask(Number(taskId)).pipe(takeUntilDestroyed(this.destroyRef)),
+        ),
+      );
+      if (!deleted) {
+        this.notifications.error('Unable to delete the task.');
+        return;
+      }
+
+      this.listService.removeTask(taskId);
+      if (this.selectedTask()?.id === taskId) this.closeTask();
+      this.notifications.success('Task deleted.');
+    } catch {
+      if (!this.destroyRef.destroyed) this.notifications.error('Unable to delete the task.');
+    }
+  }
+
+  protected async updateTask({ taskId, changes, destination }: TaskUpdateRequest): Promise<void> {
     try {
       const updated = await this.globalLoading.track(() =>
         firstValueFrom(
@@ -131,7 +145,6 @@ export class Upcoming implements OnInit {
       if (changes.listId === undefined) {
         this.listService.updateTask(updated.id, details);
       } else {
-        const destination = this.listOptions().find((list) => Number(list.id) === changes.listId);
         this.listService.moveTask(updated.id, destination ?? null, details);
       }
       this.closeTask();

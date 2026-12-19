@@ -4,6 +4,7 @@ import { Apollo } from 'apollo-angular';
 import { map, type Observable } from 'rxjs';
 import type {
   CalendarEventsResponse,
+  DeleteTaskResult,
   GetTaskDetailsResult,
   TaskDetail,
   TaskListResponse,
@@ -11,7 +12,7 @@ import type {
   UpdateTaskInput,
   UpdateTaskResult,
 } from '../models/task.model';
-import { UPDATE_TASK_MUTATION } from './task.mutations';
+import { DELETE_TASK_MUTATION, UPDATE_TASK_MUTATION } from './task.mutations';
 import { GET_TASK_DETAILS_QUERY } from './task.queries';
 
 const TODAY_TASKS_ENDPOINT = '/mocks/today-tasks.json';
@@ -57,6 +58,29 @@ export class TaskService {
           }
 
           return data.updateTask;
+        }),
+      );
+  }
+
+  deleteTask(taskId: number): Observable<boolean> {
+    return this.injector
+      .get(Apollo)
+      .mutate<DeleteTaskResult, { taskId: number }>({
+        mutation: DELETE_TASK_MUTATION,
+        variables: { taskId },
+        update: (cache, { data }) => {
+          if (!data?.deleteTask) return;
+          cache.evict({ fieldName: 'lists' });
+          cache.evict({ fieldName: 'taskDetail', args: { taskId } });
+        },
+      })
+      .pipe(
+        map(({ data }) => {
+          if (data?.deleteTask == null) {
+            throw new Error('Delete task response is missing.');
+          }
+
+          return data.deleteTask;
         }),
       );
   }

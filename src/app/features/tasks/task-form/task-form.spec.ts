@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ListService } from '../../lists/data-access/list.service';
 import type { TaskDetail } from '../models/task.model';
 import { TaskForm } from './task-form';
 
@@ -29,11 +30,11 @@ describe('TaskForm', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TaskForm],
+      providers: [{ provide: ListService, useValue: { getListOptions: vi.fn() } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TaskForm);
     fixture.componentRef.setInput('task', TASK);
-    fixture.componentRef.setInput('listOptions', [TASK.list]);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

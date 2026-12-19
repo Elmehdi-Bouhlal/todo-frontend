@@ -22,23 +22,27 @@ describe('Upcoming', () => {
   let response: Subject<{ data: GetListsWithTasksResult }>;
   let taskDetails: Subject<TaskDetail>;
   let taskUpdate: Subject<UpdatedTask>;
+  let taskDeletion: Subject<boolean>;
   const personalList = { id: '3', label: 'Personal', color: '#0e7490' };
   const query = vi.fn(({ query }: { query: unknown }) =>
     query === GET_LIST_OPTIONS_QUERY ? of({ data: { lists: [personalList] } }) : response,
   );
   const getTaskDetails = vi.fn(() => taskDetails);
   const updateTask = vi.fn(() => taskUpdate);
+  const deleteTask = vi.fn(() => taskDeletion);
 
   beforeEach(async () => {
+    query.mockClear();
     response = new Subject();
     taskDetails = new Subject();
     taskUpdate = new Subject();
+    taskDeletion = new Subject();
     await TestBed.configureTestingModule({
       imports: [Upcoming],
       providers: [
         provideRouter([]),
         { provide: Apollo, useValue: { query, client: { onClearStore: () => () => {} } } },
-        { provide: TaskService, useValue: { getTaskDetails, updateTask } },
+        { provide: TaskService, useValue: { getTaskDetails, updateTask, deleteTask } },
       ],
     }).compileComponents();
 
@@ -84,7 +88,7 @@ describe('Upcoming', () => {
     }
   });
 
-  it('tracks loading for the list, task details, and task updates', async () => {
+  it('tracks loading for task details, updates, and deletions', async () => {
     const host: HTMLElement = fixture.nativeElement;
     const loading = TestBed.inject(GlobalLoadingService);
     const notifications = TestBed.inject(NotificationService);
@@ -149,6 +153,7 @@ describe('Upcoming', () => {
     expect(loading.loading()).toBe(false);
 
     const form = document.querySelector<HTMLFormElement>('app-task-form form')!;
+    expect(query).not.toHaveBeenCalledWith({ query: GET_LIST_OPTIONS_QUERY });
     const title = form.querySelector<HTMLInputElement>('#task-title')!;
     const datePicker = form.querySelector('app-date-picker')!;
     const dueDate = datePicker.querySelector<HTMLButtonElement>('button')!;
@@ -162,8 +167,10 @@ describe('Upcoming', () => {
     const calendar = await loader.getHarness(MatCalendarHarness);
     await calendar.selectCell({ text: '25' });
     expect(dateLabel.textContent).toContain('Dec 25, 2026');
-    const listSelect = await loader.getHarness(MatSelectHarness.with({ selector: '[aria-label="Task list"]' }));
+    const listSelector = MatSelectHarness.with({ selector: '[aria-label="Task list"]' });
+    const listSelect = await loader.getHarness(listSelector);
     await listSelect.open();
+    expect(query).toHaveBeenCalledWith({ query: GET_LIST_OPTIONS_QUERY });
     await listSelect.clickOptions({ text: 'Personal' });
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
@@ -201,6 +208,9 @@ describe('Upcoming', () => {
     taskDetails.next({ ...loadedTask, title: 'Review launch notes', dueDate: '2026-12-25T00:00:00Z', list: personalList });
     taskDetails.complete();
     await vi.waitFor(() => expect(document.querySelector('app-task-form form')).not.toBeNull());
+    const reopenedList = await loader.getHarness(listSelector);
+    expect(await reopenedList.getValueText()).toBe('Personal');
+    expect(query.mock.calls.filter(([options]) => options.query === GET_LIST_OPTIONS_QUERY)).toHaveLength(1);
 
     taskUpdate = new Subject();
     const reopenedForm = document.querySelector<HTMLFormElement>('app-task-form form')!;
@@ -213,5 +223,26 @@ describe('Upcoming', () => {
     await vi.waitFor(() => expect(error).toHaveBeenCalledExactlyOnceWith('Unable to update the task.'));
     expect(loading.loading()).toBe(false);
     expect(movedList()?.tasks[0].title).toBe('Review launch notes');
+
+    const formDelete = [...reopenedForm.querySelectorAll('button')].find(
+      (button) => button.textContent.trim() === 'Delete Task',
+    )!;
+    formDelete.click();
+    expect(deleteTask).toHaveBeenLastCalledWith(2);
+    expect(loading.loading()).toBe(true);
+
+    taskDeletion.next(false);
+    await vi.waitFor(() => expect(error).toHaveBeenLastCalledWith('Unable to delete the task.'));
+    expect(movedList()?.tasks).toHaveLength(1);
+
+    taskDeletion = new Subject();
+    document.querySelector<HTMLButtonElement>('button[aria-label="Delete task"]')!.click();
+    expect(deleteTask).toHaveBeenLastCalledWith(2);
+
+    taskDeletion.next(true);
+    await vi.waitFor(() => expect(success).toHaveBeenLastCalledWith('Task deleted.'));
+    expect(movedList()?.tasks).toEqual([]);
+    expect(document.querySelector('app-task-form form')).toBeNull();
+    expect(loading.loading()).toBe(false);
   });
 });
