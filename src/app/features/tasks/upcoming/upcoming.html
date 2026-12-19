@@ -111,7 +111,7 @@
             type="button"
             class="flex size-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
             [attr.aria-label]="'Open ' + task.title"
-            (click)="openTask(task, group)"
+            (click)="openTask(task.id)"
           >
             <svg lucideChevronRight class="size-5" aria-hidden="true"></svg>
           </button>
@@ -136,21 +136,22 @@
   }
 </section>
 
+@let selected = selectedTask();
 <app-slide-over
-  [open]="selectedTask() !== null"
+  [open]="selected !== null"
   title="Task:"
   ariaLabel="Task details"
   (closed)="closeTask()"
 >
   <div slideOverActions class="flex items-center gap-0.5">
-    @let favorite = favoriteTasks().get(selectedTask()?.id ?? '') ?? selectedTask()?.favorite ?? false;
+    @let favorite = favoriteTasks().get(selected?.id ?? '') ?? selected?.favorite ?? false;
     <button
       type="button"
       class="flex size-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
       [class.text-yellow-500]="favorite"
       [attr.aria-pressed]="favorite"
       aria-label="Favorite task"
-      (click)="toggleFavorite()"
+      (click)="selected && toggleFavorite(selected)"
     >
       <svg
         lucideStar
@@ -163,7 +164,7 @@
       type="button"
       class="flex size-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
       aria-label="Delete task"
-      (click)="selectedTask() && deleteTask(selectedTask()!.id)"
+      (click)="closeTask()"
     >
       <svg lucideTrash class="size-5" aria-hidden="true"></svg>
     </button>
@@ -176,7 +177,7 @@
     </button>
   </div>
 
-  @if (selectedTask(); as task) {
-  <app-task-form [task]="task" (saved)="saveTask($event)" (deleted)="deleteTask($event)" />
+  @if (selected) {
+  <app-task-form [task]="selected" (saved)="closeTask()" (deleted)="closeTask()" />
   }
 </app-slide-over>

@@ -1,18 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { TaskDetails } from '../models/task.model';
+import type { TaskDetail } from '../models/task.model';
 import { TaskForm } from './task-form';
 
-const TASK: TaskDetails = {
+const TASK: TaskDetail = {
   id: 'team-meeting',
   title: 'Team meeting',
-  completed: false,
+  isCompleted: false,
+  createdAt: '2022-03-06T09:00:00Z',
   description: '',
   dueDate: '2022-03-07',
   favorite: false,
   list: { id: 'work', label: 'Work', color: '#12c7d4' },
   tags: [{ id: 'tag-1', label: 'Tag 1' }],
   subtasks: [
-    { id: 'prepare-agenda', title: 'Prepare agenda', completed: false },
+    {
+      id: 'prepare-agenda',
+      title: 'Prepare agenda',
+      isCompleted: false,
+      createdAt: '2022-03-06T09:00:00Z',
+    },
   ],
 };
 

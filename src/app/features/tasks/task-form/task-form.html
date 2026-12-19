@@ -38,10 +38,10 @@
             <span class="flex min-w-0 items-center gap-2">
               <span
                 class="size-3.5 shrink-0 rounded-[4px]"
-                [style.background-color]="task().list.color"
+                [style.background-color]="task().list?.color ?? '#94a3b8'"
                 aria-hidden="true"
               ></span>
-              <span class="truncate">{{ task().list.label }}</span>
+              <span class="truncate">{{ task().list?.label ?? 'No list' }}</span>
             </span>
             <svg lucideChevronDown class="size-4" aria-hidden="true"></svg>
           </button>

@@ -16,7 +16,7 @@ import {
 import { TaskCompletionToggleDirective } from '../directives/task-completion-toggle.directive';
 import type {
   TaskCompletionChange,
-  TaskDetails,
+  TaskDetail,
 } from '../models/task.model';
 
 @Component({
@@ -35,8 +35,8 @@ import type {
 export class TaskForm {
   private readonly formBuilder = inject(FormBuilder);
 
-  readonly task = input.required<TaskDetails>();
-  readonly saved = output<TaskDetails>();
+  readonly task = input.required<TaskDetail>();
+  readonly saved = output<TaskDetail>();
   readonly deleted = output<string>();
 
   protected readonly completedSubtaskIds = signal<ReadonlySet<string>>(
@@ -55,12 +55,12 @@ export class TaskForm {
       this.form.reset({
         title: task.title,
         description: task.description,
-        dueDate: task.dueDate,
+        dueDate: task.dueDate?.slice(0, 10) ?? '',
       });
       this.completedSubtaskIds.set(
         new Set(
           task.subtasks
-            .filter((subtask) => subtask.completed)
+            .filter((subtask) => subtask.isCompleted)
             .map((subtask) => subtask.id),
         ),
       );
@@ -95,7 +95,7 @@ export class TaskForm {
       ...formValue,
       subtasks: task.subtasks.map((subtask) => ({
         ...subtask,
-        completed: this.completedSubtaskIds().has(subtask.id),
+        isCompleted: this.completedSubtaskIds().has(subtask.id),
       })),
     });
   }
