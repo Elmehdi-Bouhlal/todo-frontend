@@ -68,4 +68,28 @@ describe('TaskForm', () => {
       changes: { title: 'Planning meeting', description: 'Review notes\nConfirm next steps' },
     });
   });
+
+  it('emits deletion only after confirmation', async () => {
+    const deleted = vi.fn();
+    component.deleted.subscribe(deleted);
+    const deleteButton = [...fixture.nativeElement.querySelectorAll('button')].find(
+      (button: HTMLButtonElement) => button.textContent?.trim() === 'Delete Task',
+    ) as HTMLButtonElement;
+
+    deleteButton.click();
+    await fixture.whenStable();
+    expect(deleted).not.toHaveBeenCalled();
+
+    const dialog = document.querySelector('mat-dialog-container')!;
+    const dialogButtons = [...dialog.querySelectorAll('button')];
+    dialogButtons.find((button) => button.textContent?.trim() === 'Cancel')!.click();
+    await vi.waitFor(() => expect(document.querySelector('mat-dialog-container')).toBeNull());
+    expect(deleted).not.toHaveBeenCalled();
+
+    deleteButton.click();
+    await vi.waitFor(() => expect(document.querySelector('mat-dialog-container')).not.toBeNull());
+    const confirmButton = document.querySelector<HTMLButtonElement>('mat-dialog-container button:last-of-type')!;
+    confirmButton.click();
+    await vi.waitFor(() => expect(deleted).toHaveBeenCalledExactlyOnceWith(TASK.id));
+  });
 });

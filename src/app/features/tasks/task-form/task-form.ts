@@ -9,6 +9,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, maxLength, pattern, required } from '@angular/forms/signals';
@@ -22,6 +23,7 @@ import {
 } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '../../../core/notifications/notification.service';
+import { Confirm } from '../../../shared/ui/confirm/confirm';
 import { DatePicker } from '../../../shared/ui/date-picker/date-picker';
 import { GlobalLoadingService } from '../../../shared/ui/global-spinner/global-loading.service';
 import { ListService } from '../../lists/data-access/list.service';
@@ -44,6 +46,7 @@ import type {
     MatInputModule,
     MatSelectModule,
     DatePicker,
+    Confirm,
     LucideCheck,
     LucidePlus,
     TaskCompletionToggleDirective,
@@ -58,6 +61,7 @@ export class TaskForm {
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly listOptions = signal<readonly List[] | null>(null);
+  private readonly deleteConfirmation = viewChild.required(Confirm);
 
   readonly task = input.required<TaskDetail>();
   readonly saved = output<TaskUpdateRequest>();
@@ -163,6 +167,10 @@ export class TaskForm {
   }
 
   protected deleteTask(): void {
+    this.deleteConfirmation().open();
+  }
+
+  protected confirmDelete(): void {
     this.deleted.emit(this.task().id);
   }
 }

@@ -15,7 +15,6 @@ import {
   LucideChevronRight,
   LucideListTodo,
   LucideStar,
-  LucideTrash,
 } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '../../../core/notifications/notification.service';
@@ -38,7 +37,6 @@ import { DatePicker, type SelectedDateRange } from '../../../shared/ui/date-pick
     LucideChevronRight,
     LucideListTodo,
     LucideStar,
-    LucideTrash,
     SlideOver,
     TaskCompletionToggleDirective,
     TaskForm,

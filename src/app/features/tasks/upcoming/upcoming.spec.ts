@@ -228,7 +228,11 @@ describe('Upcoming', () => {
       (button) => button.textContent.trim() === 'Delete Task',
     )!;
     formDelete.click();
-    expect(deleteTask).toHaveBeenLastCalledWith(2);
+    expect(deleteTask).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(document.querySelector('mat-dialog-container')).not.toBeNull());
+    const confirmDelete = document.querySelector<HTMLButtonElement>('mat-dialog-container button:last-of-type')!;
+    confirmDelete.click();
+    await vi.waitFor(() => expect(deleteTask).toHaveBeenLastCalledWith(2));
     expect(loading.loading()).toBe(true);
 
     taskDeletion.next(false);
@@ -236,8 +240,10 @@ describe('Upcoming', () => {
     expect(movedList()?.tasks).toHaveLength(1);
 
     taskDeletion = new Subject();
-    document.querySelector<HTMLButtonElement>('button[aria-label="Delete task"]')!.click();
-    expect(deleteTask).toHaveBeenLastCalledWith(2);
+    formDelete.click();
+    await vi.waitFor(() => expect(document.querySelector('mat-dialog-container')).not.toBeNull());
+    document.querySelector<HTMLButtonElement>('mat-dialog-container button:last-of-type')!.click();
+    await vi.waitFor(() => expect(deleteTask).toHaveBeenCalledTimes(2));
 
     taskDeletion.next(true);
     await vi.waitFor(() => expect(success).toHaveBeenLastCalledWith('Task deleted.'));

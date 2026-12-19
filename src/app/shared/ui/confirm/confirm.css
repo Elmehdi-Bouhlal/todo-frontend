@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+}
+
+button[matButton='outlined'] {
+  background-color: #fff !important;
+}
+
