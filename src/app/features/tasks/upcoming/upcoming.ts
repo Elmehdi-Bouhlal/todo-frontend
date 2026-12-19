@@ -5,7 +5,7 @@ import {
   DestroyRef,
   inject,
   signal,
-  OnInit,
+  type OnInit,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -13,7 +13,6 @@ import {
   LucideCalendarDays,
   LucideCheck,
   LucideChevronRight,
-  LucideEllipsisVertical,
   LucideListTodo,
   LucideStar,
   LucideTrash,
@@ -21,12 +20,12 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { ListService } from '../../lists/data-access/list.service';
-import type { TaskDueDateRange } from '../../lists/models/list.model';
+import type { List } from '../../lists/models/list.model';
 import { GlobalLoadingService } from '../../../shared/ui/global-spinner/global-loading.service';
 import { SlideOver } from '../../../shared/ui/slide-over/slide-over';
 import { TaskService } from '../data-access/task.service';
 import { TaskCompletionToggleDirective } from '../directives/task-completion-toggle.directive';
-import type { TaskCompletionChange, TaskDetail } from '../models/task.model';
+import type { TaskCompletionChange, TaskDetail, TaskUpdateRequest } from '../models/task.model';
 import { TaskForm } from '../task-form/task-form';
 import type { UpcomingFilterId } from './upcoming.model';
 import { getUpcomingPeriod, UPCOMING_FILTERS } from './upcoming.config';
@@ -38,7 +37,6 @@ import { DatePicker, type SelectedDateRange } from '../../../shared/ui/date-pick
     LucideCalendarDays,
     LucideCheck,
     LucideChevronRight,
-    LucideEllipsisVertical,
     LucideListTodo,
     LucideStar,
     LucideTrash,
@@ -62,17 +60,16 @@ export class Upcoming implements OnInit {
   protected readonly filters = UPCOMING_FILTERS;
   protected readonly selectedFilter = signal<UpcomingFilterId>('all');
   protected readonly selectedTask = signal<TaskDetail | null>(null);
-  protected readonly state = this.listService.lists;
+  protected readonly listOptions = signal<readonly List[]>([]);
   protected readonly listsWithTasks = computed(() =>
-    this.state().filter((list) => list.tasks.length > 0),
+    this.listService.lists().filter((list) => list.tasks.length > 0),
   );
   protected readonly loading = this.globalLoading.loading;
-  protected readonly loadError = signal(false);
   protected readonly selectedTaskFavorite = computed(() => {
     const selected = this.selectedTask();
     if (!selected) return false;
 
-    const task = this.state()
+    const task = this.listService.lists()
       .flatMap((list) => list.tasks)
       .find((task) => String(task.id) === String(selected.id));
     return task?.favorite ?? selected.favorite;
@@ -100,15 +97,18 @@ export class Upcoming implements OnInit {
 
   protected async openTask(taskId: string | number): Promise<void> {
     try {
-      this.selectedTask.set(
-        await this.globalLoading.track(() =>
+      const [task, lists] = await this.globalLoading.track(() =>
+        Promise.all([
           firstValueFrom(
             this.taskService
               .getTaskDetails(Number(taskId))
               .pipe(takeUntilDestroyed(this.destroyRef)),
           ),
-        ),
+          firstValueFrom(this.listService.getListOptions().pipe(takeUntilDestroyed(this.destroyRef))),
+        ]),
       );
+      this.listOptions.set(lists);
+      this.selectedTask.set(task);
     } catch {
       this.notifications.error('Unable to load task details.');
     }
@@ -116,6 +116,29 @@ export class Upcoming implements OnInit {
 
   protected closeTask(): void {
     this.selectedTask.set(null);
+  }
+
+  protected async updateTask({ taskId, changes }: TaskUpdateRequest): Promise<void> {
+    try {
+      const updated = await this.globalLoading.track(() =>
+        firstValueFrom(
+          this.taskService
+            .updateTask(Number(taskId), changes)
+            .pipe(takeUntilDestroyed(this.destroyRef)),
+        ),
+      );
+      const details = { title: updated.title, dueDate: updated.dueDate };
+      if (changes.listId === undefined) {
+        this.listService.updateTask(updated.id, details);
+      } else {
+        const destination = this.listOptions().find((list) => Number(list.id) === changes.listId);
+        this.listService.moveTask(updated.id, destination ?? null, details);
+      }
+      this.closeTask();
+      this.notifications.success('Task updated.');
+    } catch {
+      if (!this.destroyRef.destroyed) this.notifications.error('Unable to update the task.');
+    }
   }
 
   protected toggleFavorite(task: TaskDetail): void {

@@ -1,30 +1,42 @@
+import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import {
   ChangeDetectionStrategy,
   Component,
   effect,
-  inject,
   input,
   output,
   signal,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { form, FormField, FormRoot, maxLength, pattern, required } from '@angular/forms/signals';
+import type { ErrorStateMatcher } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import {
   LucideCheck,
-  LucideChevronDown,
   LucidePlus,
 } from '@lucide/angular';
+import { DatePicker } from '../../../shared/ui/date-picker/date-picker';
+import type { List } from '../../lists/models/list.model';
 import { TaskCompletionToggleDirective } from '../directives/task-completion-toggle.directive';
 import type {
   TaskCompletionChange,
   TaskDetail,
+  TaskUpdateRequest,
+  UpdateTaskInput,
 } from '../models/task.model';
 
 @Component({
   selector: 'app-task-form',
   imports: [
-    ReactiveFormsModule,
+    CdkTextareaAutosize,
+    FormField,
+    FormRoot,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    DatePicker,
     LucideCheck,
-    LucideChevronDown,
     LucidePlus,
     TaskCompletionToggleDirective,
   ],
@@ -33,29 +45,44 @@ import type {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskForm {
-  private readonly formBuilder = inject(FormBuilder);
-
   readonly task = input.required<TaskDetail>();
-  readonly saved = output<TaskDetail>();
+  readonly listOptions = input<readonly List[]>([]);
+  readonly saved = output<TaskUpdateRequest>();
   readonly deleted = output<string>();
 
   protected readonly completedSubtaskIds = signal<ReadonlySet<string>>(
     new Set(),
   );
-  protected readonly form = this.formBuilder.nonNullable.group({
-    title: ['', Validators.required],
-    description: [''],
-    dueDate: ['', Validators.required],
+  private readonly taskModel = signal({
+    title: '',
+    description: '',
+    dueDate: '',
+    listId: '',
   });
+  protected readonly taskForm = form(
+    this.taskModel,
+    (path) => {
+      required(path.title, { message: 'Enter a task title.' });
+      pattern(path.title, /\S/, { message: 'Enter a task title.' });
+      maxLength(path.title, 200, { message: 'Use 200 characters or fewer.' });
+      required(path.dueDate, { message: 'Choose a due date.' });
+      pattern(path.listId, /^\d+$/, { message: 'Choose a valid list.' });
+    },
+    { submission: { action: async () => this.saveTask() } },
+  );
+  protected readonly listErrorMatcher: ErrorStateMatcher = {
+    isErrorState: () => this.taskForm.listId().touched() && this.taskForm.listId().invalid(),
+  };
 
   constructor() {
     effect(() => {
       const task = this.task();
 
-      this.form.reset({
+      this.taskForm().reset({
         title: task.title,
         description: task.description,
         dueDate: task.dueDate?.slice(0, 10) ?? '',
+        listId: String(task.list?.id ?? ''),
       });
       this.completedSubtaskIds.set(
         new Set(
@@ -81,23 +108,19 @@ export class TaskForm {
     });
   }
 
-  protected saveTask(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    const formValue = this.form.getRawValue();
+  private saveTask(): void {
+    const { title, description, dueDate, listId } = this.taskForm().value();
     const task = this.task();
+    const changes: UpdateTaskInput = {};
 
-    this.saved.emit({
-      ...task,
-      ...formValue,
-      subtasks: task.subtasks.map((subtask) => ({
-        ...subtask,
-        isCompleted: this.completedSubtaskIds().has(subtask.id),
-      })),
-    });
+    if (title !== task.title) changes.title = title;
+    if (description !== task.description) changes.description = description;
+    if (dueDate !== (task.dueDate?.slice(0, 10) ?? '')) {
+      changes.dueDate = `${dueDate}T00:00:00Z`;
+    }
+    if (listId !== String(task.list?.id ?? '')) changes.listId = listId ? Number(listId) : null;
+
+    this.saved.emit({ taskId: task.id, changes });
   }
 
   protected deleteTask(): void {

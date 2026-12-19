@@ -37,6 +37,39 @@ body {
   height: 100%;
 }
 
+.task-editor-field {
+  @include mat.form-field-overrides((
+    container-text-font: ('Inter', sans-serif),
+    outlined-label-text-font: ('Inter', sans-serif),
+    outlined-container-shape: 8px,
+    outlined-outline-color: #e2e8f0,
+    outlined-hover-outline-color: #94a3b8,
+    outlined-focus-outline-color: #64748b,
+    outlined-focus-label-text-color: #475569,
+    outlined-caret-color: #0f172a,
+    outlined-label-text-color: #64748b,
+    outlined-input-text-color: #0f172a,
+  ));
+
+  @include mat.select-overrides((
+    trigger-text-font: ('Inter', sans-serif),
+    enabled-arrow-color: #64748b,
+    focused-arrow-color: #475569,
+  ));
+}
+
+.task-list-select-panel {
+  @include mat.select-overrides((panel-background-color: #fff));
+  @include mat.option-overrides((
+    label-text-font: ('Inter', sans-serif),
+    label-text-color: #0f172a,
+    hover-state-layer-color: #f1f5f9,
+    focus-state-layer-color: #f1f5f9,
+    selected-state-layer-color: #cffafe,
+    selected-state-label-text-color: #0f172a,
+  ));
+}
+
 // Material renders the calendar in an overlay outside the component host.
 .mat-datepicker-content:has(.task-date-picker-calendar) {
   border: 1px solid #e2e8f0;

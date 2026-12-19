@@ -1,64 +1,66 @@
-<form
-  class="flex min-h-full flex-1 flex-col"
-  [formGroup]="form"
-  (ngSubmit)="saveTask()"
->
+<form class="flex min-h-full flex-1 flex-col" [formRoot]="taskForm">
   <div>
-    <label class="sr-only" for="task-title">Task title</label>
-    <input
-      id="task-title"
-      type="text"
-      class="h-12 w-full rounded-lg border border-slate-200 bg-white px-3
-             text-base font-semibold outline-none transition-colors
-             focus:border-slate-400"
-      formControlName="title"
-    />
+    <mat-form-field class="task-editor-field w-full" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Task title</mat-label>
+      <input id="task-title" matInput type="text" class="font-semibold" [formField]="taskForm.title" />
+    </mat-form-field>
+    @if (taskForm.title().touched()) {
+      @for (error of taskForm.title().errors(); track error.kind) {
+        <p class="mt-1 text-sm text-rose-700" role="alert">{{ error.message }}</p>
+      }
+    }
 
-    <label class="sr-only" for="task-description">Task description</label>
-    <textarea
-      id="task-description"
-      class="mt-3 min-h-28 w-full resize-y rounded-lg border
-             border-slate-200 bg-white px-3 py-3 text-base outline-none
-             transition-colors placeholder:text-slate-500 focus:border-slate-400"
-      placeholder="Description"
-      formControlName="description"
-    ></textarea>
+    <mat-form-field
+      class="task-editor-field mt-3 w-full"
+      appearance="outline"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Description</mat-label>
+      <textarea
+        id="task-description"
+        matInput
+        cdkTextareaAutosize
+        [cdkAutosizeMinRows]="1"
+        [cdkAutosizeMaxRows]="5"
+        [formField]="taskForm.description"
+      ></textarea>
+    </mat-form-field>
 
     <dl class="mt-7 space-y-4 text-sm">
       <div class="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-2">
         <dt class="font-semibold">List</dt>
         <dd>
-          <button
-            type="button"
-            class="flex w-full items-center justify-between rounded-lg px-2 py-1.5
-                   text-left font-semibold transition-colors hover:bg-slate-50
-                   focus-visible:outline-2 focus-visible:outline-offset-1
-                   focus-visible:outline-slate-900"
-          >
-            <span class="flex min-w-0 items-center gap-2">
-              <span
-                class="size-3.5 shrink-0 rounded-[4px]"
-                [style.background-color]="task().list?.color ?? '#94a3b8'"
-                aria-hidden="true"
-              ></span>
-              <span class="truncate">{{ task().list?.label ?? 'No list' }}</span>
-            </span>
-            <svg lucideChevronDown class="size-4" aria-hidden="true"></svg>
-          </button>
+          <mat-form-field class="task-editor-field w-full" appearance="outline" subscriptSizing="dynamic">
+            <mat-select
+              aria-label="Task list"
+              panelClass="task-list-select-panel"
+              [formField]="taskForm.listId"
+              [errorStateMatcher]="listErrorMatcher"
+            >
+              <mat-option value="">No list</mat-option>
+              @for (list of listOptions(); track list.id) {
+                <mat-option [value]="list.id.toString()">
+                  <span class="me-2 inline-block size-3 rounded-sm" [style.background-color]="list.color" aria-hidden="true"></span>
+                  {{ list.label }}
+                </mat-option>
+              }
+            </mat-select>
+            @for (error of taskForm.listId().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          </mat-form-field>
         </dd>
       </div>
 
       <div class="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-2">
         <dt class="font-semibold">Due date</dt>
         <dd>
-          <input
-            type="date"
-            class="w-full rounded-lg border border-transparent bg-white px-2 py-1.5
-                   font-semibold outline-none transition-colors hover:bg-slate-50
-                   focus:border-slate-300"
-            aria-label="Task due date"
-            formControlName="dueDate"
-          />
+          <app-date-picker mode="single" [formField]="taskForm.dueDate" />
+          @if (taskForm.dueDate().touched()) {
+            @for (error of taskForm.dueDate().errors(); track error.kind) {
+              <p class="mt-1 text-sm text-rose-700" role="alert">{{ error.message }}</p>
+            }
+          }
         </dd>
       </div>
 

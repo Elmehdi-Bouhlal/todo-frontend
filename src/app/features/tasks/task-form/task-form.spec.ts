@@ -10,7 +10,7 @@ const TASK: TaskDetail = {
   description: '',
   dueDate: '2022-03-07',
   favorite: false,
-  list: { id: 'work', label: 'Work', color: '#12c7d4' },
+  list: { id: '1', label: 'Work', color: '#12c7d4' },
   tags: [{ id: 'tag-1', label: 'Tag 1' }],
   subtasks: [
     {
@@ -33,11 +33,38 @@ describe('TaskForm', () => {
 
     fixture = TestBed.createComponent(TaskForm);
     fixture.componentRef.setInput('task', TASK);
+    fixture.componentRef.setInput('listOptions', [TASK.list]);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('submits edited fields once the required fields are valid', async () => {
+    const saved = vi.fn();
+    component.saved.subscribe(saved);
+    const host: HTMLElement = fixture.nativeElement;
+    const form = host.querySelector('form')!;
+    const title = host.querySelector<HTMLInputElement>('#task-title')!;
+    const description = host.querySelector<HTMLTextAreaElement>('#task-description')!;
+
+    title.value = '   ';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(saved).not.toHaveBeenCalled();
+
+    title.value = 'Planning meeting';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    description.value = 'Review notes\nConfirm next steps';
+    description.dispatchEvent(new Event('input', { bubbles: true }));
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+
+    expect(saved).toHaveBeenCalledExactlyOnceWith({
+      taskId: TASK.id,
+      changes: { title: 'Planning meeting', description: 'Review notes\nConfirm next steps' },
+    });
   });
 });

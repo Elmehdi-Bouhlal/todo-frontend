@@ -26,6 +26,10 @@ export interface GetListsWithTasksResult {
   lists: readonly ListWithTasks[];
 }
 
+export interface GetListOptionsResult {
+  lists: readonly List[];
+}
+
 export interface TaskDueDateRange {
   fromDate?: string | null;
   toDate?: string | null;

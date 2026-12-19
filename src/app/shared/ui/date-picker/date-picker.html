@@ -1,40 +1,76 @@
-<div class="relative shrink-0">
-  <button
-    type="button"
-    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-    aria-label="Custom date range"
-    aria-haspopup="dialog"
-    [attr.aria-expanded]="picker.opened"
-    (click)="picker.open()"
-  >
-    Custom
-  </button>
-
-  <mat-date-range-input
-    #rangeInput
-    class="invisible absolute inset-0"
-    [rangePicker]="picker"
-    aria-hidden="true"
-  >
-    <input matStartDate readonly tabindex="-1" aria-label="Start date" />
+@if (mode() === 'single') {
+  @let dateLabel = selectedDate() | date: 'mediumDate';
+  <div class="relative shrink-0">
+    <button
+      type="button"
+      class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+      aria-label="Pick a date for this task"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="singlePicker.opened"
+      [attr.aria-invalid]="invalid() || null"
+      [disabled]="disabled()"
+      (click)="singlePicker.open()"
+      (blur)="!singlePicker.opened && touch.emit()"
+    >
+      Pick a date
+    </button>
     <input
-      matEndDate
+      class="invisible absolute inset-0"
       readonly
       tabindex="-1"
-      aria-label="End date"
-      (dateChange)="updateRange(rangeInput.value)"
+      aria-hidden="true"
+      [matDatepicker]="singlePicker"
+      [value]="selectedDate()"
+      (dateChange)="updateDate($event.value)"
     />
-  </mat-date-range-input>
-</div>
+  </div>
+  <mat-datepicker
+    #singlePicker
+    panelClass="task-date-picker-calendar"
+    (closed)="touch.emit()"
+  ></mat-datepicker>
+  <span class="ms-3 text-sm text-slate-600" role="status">
+    {{ dateLabel ?? 'No date selected' }}
+  </span>
+} @else {
+  <div class="relative shrink-0">
+    <button
+      type="button"
+      class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      aria-label="Custom date range"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="picker.opened"
+      (click)="picker.open()"
+    >
+      Custom
+    </button>
 
-<mat-date-range-picker #picker panelClass="task-date-picker-calendar"></mat-date-range-picker>
+    <mat-date-range-input
+      #rangeInput
+      class="invisible absolute inset-0"
+      [rangePicker]="picker"
+      aria-hidden="true"
+    >
+      <input matStartDate readonly tabindex="-1" aria-label="Start date" />
+      <input
+        matEndDate
+        readonly
+        tabindex="-1"
+        aria-label="End date"
+        (dateChange)="updateRange(rangeInput.value)"
+      />
+    </mat-date-range-input>
+  </div>
 
-<span class="text-sm text-slate-600" role="status">
-  @if (selectedRange(); as range) {
-    @if (range.start && range.end) {
-      <span class="ms-3 inline-block">
-        {{ range.start | date: 'mediumDate' }} – {{ range.end | date: 'mediumDate' }}
-      </span>
+  <mat-date-range-picker #picker panelClass="task-date-picker-calendar"></mat-date-range-picker>
+
+  <span class="text-sm text-slate-600" role="status">
+    @if (selectedRange(); as range) {
+      @if (range.start && range.end) {
+        <span class="ms-3 inline-block">
+          {{ range.start | date: 'mediumDate' }} – {{ range.end | date: 'mediumDate' }}
+        </span>
+      }
     }
-  }
-</span>
+  </span>
+}
