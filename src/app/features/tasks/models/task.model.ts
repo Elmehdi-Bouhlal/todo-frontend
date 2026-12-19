@@ -33,6 +33,30 @@ export interface TaskDetails extends Task {
   subtasks: readonly TaskSubtask[];
 }
 
+export interface TaskDetail {
+  id: string;
+  title: string;
+  description: string;
+  isCompleted: boolean;
+  favorite: boolean;
+  createdAt: string;
+  dueDate: string | null;
+  list: TaskListSummary | null;
+  tags: readonly TaskTag[];
+  subtasks: readonly TaskDetailSubtask[];
+}
+
+export interface TaskDetailSubtask {
+  id: string;
+  title: string;
+  isCompleted: boolean;
+  createdAt: string;
+}
+
+export interface GetTaskDetailsResult {
+  taskDetail: TaskDetail;
+}
+
 export interface UpcomingTask extends TaskDetails {
   dueInDays: number;
 }

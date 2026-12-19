@@ -1,25 +1,38 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import type { Observable } from 'rxjs';
+import { Injectable, Injector, inject } from '@angular/core';
+import { Apollo } from 'apollo-angular';
+import { map, type Observable } from 'rxjs';
 import type {
   CalendarEventsResponse,
-  TaskGroupsResponse,
+  GetTaskDetailsResult,
+  TaskDetail,
   TaskListResponse,
-  UpcomingTask,
 } from '../models/task.model';
+import { GET_TASK_DETAILS_QUERY } from './task.queries';
 
-const UPCOMING_TASKS_ENDPOINT = '/mocks/upcoming-tasks.json';
 const TODAY_TASKS_ENDPOINT = '/mocks/today-tasks.json';
 const CALENDAR_EVENTS_ENDPOINT = '/mocks/calendar-events.json';
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
   private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
 
-  getUpcomingTasks(): Observable<TaskGroupsResponse<UpcomingTask>> {
-    return this.http.get<TaskGroupsResponse<UpcomingTask>>(
-      UPCOMING_TASKS_ENDPOINT,
-    );
+  getTaskDetails(taskId: number): Observable<TaskDetail> {
+    return this.injector.get(Apollo)
+      .query<GetTaskDetailsResult, { taskId: number }>({
+        query: GET_TASK_DETAILS_QUERY,
+        variables: { taskId },
+      })
+      .pipe(
+        map(({ data }) => {
+          if (!data?.taskDetail) {
+            throw new Error('Task details response is missing.');
+          }
+
+          return data.taskDetail;
+        }),
+      );
   }
 
   getTodayTasks(): Observable<TaskListResponse> {
