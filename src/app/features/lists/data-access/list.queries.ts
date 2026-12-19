@@ -1,12 +1,12 @@
 import { gql } from 'apollo-angular';
 
 export const GET_LISTS_WITH_TASKS_QUERY = gql`
-  query GetListsWithTasks {
-    lists {
+  query GetListsWithTasks($period: TaskDueDateRange) {
+    lists(dueDateRange: $period) {
       id
       label
       color
-      tasks(pagination: { offset: 0, limit: 10 }) {
+      tasks(filters: { dueDateRange: $period }, pagination: { offset: 0, limit: 10 }) {
         id
         title
         isCompleted

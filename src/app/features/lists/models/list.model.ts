@@ -25,3 +25,8 @@ export interface ListWithTasks extends List {
 export interface GetListsWithTasksResult {
   lists: readonly ListWithTasks[];
 }
+
+export interface TaskDueDateRange {
+  fromDate?: string | null;
+  toDate?: string | null;
+}

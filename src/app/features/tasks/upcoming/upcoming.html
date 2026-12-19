@@ -28,7 +28,7 @@
 
   <div class="mt-7 flex flex-wrap gap-2.5" aria-label="Due date filters">
     @for (filter of filters; track filter.id) { @if(filter.id === 'custom'){
-    <app-date-picker (dateRangeChange)="selectFilter(filter.id,$event)"></app-date-picker>
+    <app-date-picker (dateRangeChange)="selectFilter('custom', $event)"></app-date-picker>
     }@else{
     <button
       type="button"
@@ -43,9 +43,19 @@
     } }
   </div>
 
-  @if (state | async; as lists) {
+  @if (loading() && !listsWithTasks().length) {
+  <div class="mt-10 space-y-4" aria-label="Loading upcoming tasks">
+    @for (placeholder of [1, 2, 3]; track placeholder) {
+    <div class="h-28 animate-pulse rounded-2xl bg-slate-100"></div>
+    }
+  </div>
+  } @else if (loadError()) {
+  <p class="mt-10 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800" role="alert">
+    Upcoming tasks could not be loaded.
+  </p>
+  } @else {
   <div class="mt-8 space-y-8">
-    @for ( group of (lists | upcomingTaskFilter: selectedFilter()); track group.id )
+    @for (group of listsWithTasks(); track group.id)
     {
     <section [attr.aria-labelledby]="group.id + '-title'">
       <div class="flex items-end justify-between gap-4 px-1">
@@ -62,7 +72,7 @@
       <ul class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         @for (task of group.tasks; track task.id) {
         @let taskId = task.id.toString();
-        @let completed = completedTasks().get(taskId) ?? task.isCompleted;
+        @let completed = task.isCompleted;
         <li
           class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 not-last:border-b not-last:border-slate-200 sm:grid-cols-[auto_minmax(0,1fr)_140px_auto] sm:gap-4"
         >
@@ -127,12 +137,6 @@
     </div>
     }
   </div>
-  } @else {
-  <div class="mt-10 space-y-4" aria-label="Loading upcoming tasks">
-    @for (placeholder of [1, 2, 3]; track placeholder) {
-    <div class="h-28 animate-pulse rounded-2xl bg-slate-100"></div>
-    }
-  </div>
   }
 </section>
 
@@ -144,7 +148,7 @@
   (closed)="closeTask()"
 >
   <div slideOverActions class="flex items-center gap-0.5">
-    @let favorite = favoriteTasks().get(selected?.id ?? '') ?? selected?.favorite ?? false;
+    @let favorite = selectedTaskFavorite();
     <button
       type="button"
       class="flex size-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
