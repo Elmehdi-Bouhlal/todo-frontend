@@ -20,6 +20,8 @@ import { MatSelectModule } from '@angular/material/select';
 import {
   LucideCheck,
   LucidePlus,
+  LucideSave,
+  LucideTrash,
 } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '../../../core/notifications/notification.service';
@@ -49,6 +51,8 @@ import type {
     Confirm,
     LucideCheck,
     LucidePlus,
+    LucideSave,
+    LucideTrash,
     TaskCompletionToggleDirective,
   ],
   templateUrl: './task-form.html',

@@ -1,26 +1,30 @@
-<h2 mat-dialog-title class="!m-0 !px-6 !pt-6 !pb-2 font-['Inter',sans-serif] !text-xl !font-bold !tracking-tight !text-slate-900">
+<h2
+  mat-dialog-title
+  class="!m-0 !px-6 !pt-6 !pb-2 font-['Inter',sans-serif] !text-xl !font-bold !tracking-tight !text-slate-900"
+>
   {{ data.title }}
 </h2>
 
-<mat-dialog-content class="!px-6 !py-2 font-['Inter',sans-serif] !text-sm !leading-6 !text-slate-600">
+<mat-dialog-content
+  class="!px-6 !py-2 font-['Inter',sans-serif] !text-sm !leading-6 !text-slate-600"
+>
   {{ data.description }}
 </mat-dialog-content>
 
 <mat-dialog-actions class="!grid !grid-cols-2 !gap-3 !px-6 !pt-4 !pb-6">
   <button
-    matButton="outlined"
     type="button"
-    class="!h-12 !rounded-lg !border-slate-300 !bg-white !px-4 !text-sm !font-bold !text-slate-900 hover:!bg-slate-50"
+    class="flex h-12 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
     (click)="dialogRef.close(false)"
   >
     {{ data.cancelLabel }}
   </button>
   <button
-    matButton="filled"
     type="button"
-    class="!h-12 !rounded-lg !bg-rose-600 !px-4 !text-sm !font-bold !text-white hover:!bg-rose-700"
+    class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 text-sm font-bold text-white transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
     (click)="dialogRef.close(true)"
   >
+    <svg lucideCheck class="size-4 shrink-0" aria-hidden="true"></svg>
     {{ data.confirmLabel }}
   </button>
 </mat-dialog-actions>

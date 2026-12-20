@@ -1,6 +1,5 @@
 import { Component, DestroyRef, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
@@ -9,6 +8,7 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
+import { LucideCheck } from '@lucide/angular';
 
 interface ConfirmDialogData {
   title: string;
@@ -54,7 +54,7 @@ export class Confirm {
 
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [MatButtonModule, MatDialogTitle, MatDialogContent, MatDialogActions],
+  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, LucideCheck],
   templateUrl: './confirm.html',
   styleUrl: './confirm.css',
 })
