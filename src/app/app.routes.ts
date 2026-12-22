@@ -7,6 +7,7 @@ import { Upcoming } from './features/tasks/upcoming/upcoming';
 import { Today } from './features/tasks/today/today';
 import { Calendar } from './features/tasks/calendar/calendar';
 import { StickyWall } from './features/tasks/sticky-wall/sticky-wall';
+import { Profile } from './features/profile/profile';
 
 export const routes: Routes = [
   {
@@ -48,6 +49,11 @@ export const routes: Routes = [
         path: 'sticky-wall',
         component: StickyWall,
         title: 'Sticky Wall | TaskFlow',
+      },
+      {
+        path: 'profile',
+        component: Profile,
+        title: 'Profile | TaskFlow',
       },
     ],
   },
