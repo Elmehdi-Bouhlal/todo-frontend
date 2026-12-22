@@ -143,3 +143,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Optimized a few functions for better performance. -->
 
 <!-- Cleaned up some legacy code from early development. -->
+
+<!-- Explored new ideas for the front-end architecture. -->
