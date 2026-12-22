@@ -129,3 +129,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Reviewed the codebase and added some clarifying notes. -->
 
 <!-- Thinking about performance improvements on initial load. -->
+
+<!-- Thinking about better state management approaches. -->
