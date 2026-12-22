@@ -133,3 +133,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Thinking about better state management approaches. -->
 
 <!-- Noted some ideas for the next sprint. -->
+
+<!-- Reviewed best practices for React component design. -->
