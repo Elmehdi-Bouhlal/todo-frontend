@@ -151,3 +151,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Added notes about project goals and milestones. -->
 
 <!-- Added context for future contributors to understand the flow. -->
+
+<!-- Working on improving the overall user experience. -->
