@@ -161,3 +161,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Improved project structure and cleaned up unused files. -->
 
 <!-- Added notes about project goals and milestones. -->
+
+<!-- Considering a better folder structure for scalability. -->
