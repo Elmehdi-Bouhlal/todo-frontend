@@ -157,3 +157,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Noted some ideas for the next sprint. -->
 
 <!-- Investigated potential improvements for component reuse. -->
+
+<!-- Improved project structure and cleaned up unused files. -->
