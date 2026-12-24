@@ -1,1 +1,27 @@
-<p>profile-details works!</p>
+<section
+  class="@container rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+  aria-labelledby="profile-details-heading"
+>
+  <h2
+    id="profile-details-heading"
+    class="mb-2 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
+  >
+    Details
+  </h2>
+
+  <dl class="divide-y divide-slate-200 text-sm leading-5 @lg:text-base @lg:leading-6">
+    @for (detail of details; track detail.label) {
+      <div class="grid gap-x-4 gap-y-1 px-1 py-2.5 last:pb-0 @xs:grid-cols-[3fr_minmax(0,5fr)]">
+        <dt class="flex items-start gap-3 font-semibold text-slate-900">
+          <svg
+            [lucideIcon]="detail.icon"
+            class="size-5 shrink-0 @lg:mt-0.5"
+            aria-hidden="true"
+          ></svg>
+          {{ detail.label }}
+        </dt>
+        <dd class="min-w-0 wrap-anywhere pl-8 text-slate-700 @xs:pl-0">{{ detail.value }}</dd>
+      </div>
+    }
+  </dl>
+</section>
