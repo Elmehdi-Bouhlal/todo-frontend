@@ -153,3 +153,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Added context for future contributors to understand the flow. -->
 
 <!-- Working on improving the overall user experience. -->
+
+<!-- Noted some ideas for the next sprint. -->
