@@ -1,1 +1,70 @@
-<p>profile-preferences works!</p>
+<section
+  class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+  aria-labelledby="profile-preferences-heading"
+>
+  <h2
+    id="profile-preferences-heading"
+    class="mb-1.5 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
+  >
+    Preferences
+  </h2>
+
+  <dl class="divide-y divide-slate-200">
+    @for (preference of preferences; track preference.label) {
+      <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-1 py-3">
+        <svg
+          [lucideIcon]="preference.icon"
+          class="size-5 shrink-0 text-slate-900"
+          aria-hidden="true"
+        ></svg>
+
+        <div class="min-w-0">
+          <dt class="text-sm font-semibold leading-5 text-slate-900">
+            {{ preference.label }}
+          </dt>
+          <dd class="text-xs leading-4 text-slate-600 sm:text-sm sm:leading-5">
+            {{ preference.description }}
+          </dd>
+        </div>
+
+        @switch (preference.control) {
+          @case ('notifications') {
+            <span
+              class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-cyan-500 p-0.5"
+              role="img"
+              aria-label="Notifications are enabled"
+            >
+              <span class="size-6 translate-x-5 rounded-full bg-white shadow-sm"></span>
+            </span>
+          }
+          @case ('theme') {
+            <span
+              class="inline-flex min-h-10 min-w-28 items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900"
+              aria-label="Theme: Light"
+            >
+              Light
+              <svg
+                [lucideIcon]="chevronDownIcon"
+                class="size-4 shrink-0 text-slate-600"
+                aria-hidden="true"
+              ></svg>
+            </span>
+          }
+          @case ('work-hours') {
+            <span
+              class="inline-flex min-h-10 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 sm:gap-3 sm:text-sm"
+              aria-label="Work hours: 9:00 AM to 5:00 PM"
+            >
+              9:00 AM – 5:00 PM
+              <svg
+                [lucideIcon]="chevronRightIcon"
+                class="size-4 shrink-0 text-slate-600"
+                aria-hidden="true"
+              ></svg>
+            </span>
+          }
+        }
+      </div>
+    }
+  </dl>
+</section>
