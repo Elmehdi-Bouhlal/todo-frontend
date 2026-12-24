@@ -1,13 +1,16 @@
-<section class="min-h-svh w-full bg-white px-5 py-5 text-slate-950 sm:px-6 sm:py-6 lg:px-7">
-  <app-profile-header />
+<section
+  class="min-h-svh w-full space-y-3 bg-white px-5 py-5 text-slate-950 sm:px-6 sm:py-6 lg:px-7"
+>
+  <h1 class="m-0 text-2xl font-bold tracking-tight text-slate-950">Profile</h1>
+  <app-profile-header class="block" />
 
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-    <div>
+  <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+    <div class="flex min-w-0 flex-col gap-4">
       <app-profile-details />
       <app-profile-preferences />
     </div>
 
-    <div>
+    <div class="flex min-w-0 flex-col gap-4">
       <app-profile-productivity />
       <app-profile-activity />
     </div>
