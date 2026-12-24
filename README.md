@@ -147,3 +147,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Explored new ideas for the front-end architecture. -->
 
 <!-- Reviewed best practices for React component design. -->
+
+<!-- Added notes about project goals and milestones. -->
