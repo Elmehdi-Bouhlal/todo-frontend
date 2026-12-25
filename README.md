@@ -171,3 +171,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Reviewed accessibility considerations for main components. -->
 
 <!-- Explored new ideas for the front-end architecture. -->
+
+<!-- Updated README with latest project progress notes. -->
