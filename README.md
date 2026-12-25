@@ -173,3 +173,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Explored new ideas for the front-end architecture. -->
 
 <!-- Updated README with latest project progress notes. -->
+
+<!-- Added context for future contributors to understand the flow. -->
