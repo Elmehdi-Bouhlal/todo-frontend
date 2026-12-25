@@ -26,26 +26,36 @@
     </div>
   </header>
 
-  <div class="mt-7 flex flex-wrap gap-2.5" aria-label="Due date filters">
-    @for (filter of filters; track filter.id) {
-      @if (filter.id === 'custom') {
-        <app-date-picker (dateRangeChange)="selectFilter('custom', $event)"></app-date-picker>
-      } @else {
-        <button
-          type="button"
-          class="rounded-xl cursor-pointer border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          [class]="
-            selectedFilter() === filter.id
-              ? 'border-cyan-100 bg-cyan-100'
-              : 'border-slate-200 bg-white'
-          "
-          [attr.aria-pressed]="selectedFilter() === filter.id"
-          (click)="selectFilter(filter.id)"
-        >
-          {{ filter.label }}
-        </button>
+  <div class="mt-7 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-2.5" aria-label="Due date filters">
+      @for (filter of filters; track filter.id) {
+        @if (filter.id === 'custom') {
+          <app-date-picker (dateRangeChange)="selectFilter('custom', $event)"></app-date-picker>
+        } @else {
+          <button
+            type="button"
+            class="rounded-xl cursor-pointer border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            [class]="
+              selectedFilter() === filter.id
+                ? 'border-cyan-100 bg-cyan-100'
+                : 'border-slate-200 bg-white'
+            "
+            [attr.aria-pressed]="selectedFilter() === filter.id"
+            (click)="selectFilter(filter.id)"
+          >
+            {{ filter.label }}
+          </button>
+        }
       }
-    }
+    </div>
+
+    <button
+      type="button"
+      class="ms-auto inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-yellow-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+    >
+      <svg lucidePlus class="size-4" aria-hidden="true"></svg>
+      Add Task
+    </button>
   </div>
 
   @if (loading() && !listsWithTasks().length) {

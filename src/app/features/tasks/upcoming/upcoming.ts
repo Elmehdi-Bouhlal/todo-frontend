@@ -14,6 +14,7 @@ import {
   LucideCheck,
   LucideChevronRight,
   LucideListTodo,
+  LucidePlus,
   LucideStar,
 } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
@@ -36,6 +37,7 @@ import { DatePicker, type SelectedDateRange } from '../../../shared/ui/date-pick
     LucideCheck,
     LucideChevronRight,
     LucideListTodo,
+    LucidePlus,
     LucideStar,
     SlideOver,
     TaskCompletionToggleDirective,
