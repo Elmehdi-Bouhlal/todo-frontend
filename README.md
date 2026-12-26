@@ -185,3 +185,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Refactored some components for better readability. -->
 
 <!-- Explored new ideas for the front-end architecture. -->
+
+<!-- Thinking about better state management approaches. -->
