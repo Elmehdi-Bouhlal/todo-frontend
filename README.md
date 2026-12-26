@@ -181,3 +181,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Cleaned up some legacy code from early development. -->
 
 <!-- Reviewed best practices for React component design. -->
+
+<!-- Refactored some components for better readability. -->
