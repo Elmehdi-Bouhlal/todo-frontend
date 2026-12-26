@@ -177,3 +177,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Added context for future contributors to understand the flow. -->
 
 <!-- Minor updates to documentation and inline comments. -->
+
+<!-- Cleaned up some legacy code from early development. -->
