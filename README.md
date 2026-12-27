@@ -209,3 +209,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Documented some known issues to address later. -->
 
 <!-- Reviewed best practices for React component design. -->
+
+<!-- Updated README with latest project progress notes. -->
