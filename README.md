@@ -203,3 +203,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Thinking about performance improvements on initial load. -->
 
 <!-- Brainstorming ideas for improving the UI layout. -->
+
+<!-- Reviewed best practices for React component design. -->
