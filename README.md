@@ -205,3 +205,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Brainstorming ideas for improving the UI layout. -->
 
 <!-- Reviewed best practices for React component design. -->
+
+<!-- Documented some known issues to address later. -->
