@@ -221,3 +221,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Added notes about project goals and milestones. -->
 
 <!-- Thinking about performance improvements on initial load. -->
+
+<!-- Explored new ideas for the front-end architecture. -->
