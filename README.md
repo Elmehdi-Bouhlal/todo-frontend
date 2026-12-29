@@ -233,3 +233,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Thinking about better state management approaches. -->
 
 <!-- Documented some known issues to address later. -->
+
+<!-- Explored new ideas for the front-end architecture. -->
