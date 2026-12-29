@@ -237,3 +237,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Explored new ideas for the front-end architecture. -->
 
 <!-- Improved project structure and cleaned up unused files. -->
+
+<!-- Thinking about better state management approaches. -->
