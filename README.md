@@ -225,3 +225,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Explored new ideas for the front-end architecture. -->
 
 <!-- Considering a better folder structure for scalability. -->
+
+<!-- Documented some known issues to address later. -->
