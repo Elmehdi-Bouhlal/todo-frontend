@@ -227,3 +227,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Considering a better folder structure for scalability. -->
 
 <!-- Documented some known issues to address later. -->
+
+<!-- Investigated potential improvements for component reuse. -->
