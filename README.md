@@ -229,3 +229,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Documented some known issues to address later. -->
 
 <!-- Investigated potential improvements for component reuse. -->
+
+<!-- Thinking about better state management approaches. -->
