@@ -239,3 +239,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Improved project structure and cleaned up unused files. -->
 
 <!-- Thinking about better state management approaches. -->
+
+<!-- Documented some known issues to address later. -->
