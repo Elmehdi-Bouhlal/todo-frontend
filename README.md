@@ -241,3 +241,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Thinking about better state management approaches. -->
 
 <!-- Documented some known issues to address later. -->
+
+<!-- Reviewed accessibility considerations for main components. -->
