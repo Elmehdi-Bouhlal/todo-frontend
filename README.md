@@ -255,3 +255,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Explored new ideas for the front-end architecture. -->
 
 <!-- Documented some known issues to address later. -->
+
+<!-- Cleaned up some legacy code from early development. -->
