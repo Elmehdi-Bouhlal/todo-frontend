@@ -243,3 +243,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Documented some known issues to address later. -->
 
 <!-- Reviewed accessibility considerations for main components. -->
+
+<!-- Cleaned up some legacy code from early development. -->
