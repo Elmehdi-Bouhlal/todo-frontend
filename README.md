@@ -265,3 +265,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Noted some ideas for the next sprint. -->
 
 <!-- Explored new ideas for the front-end architecture. -->
+
+<!-- Working on improving the overall user experience. -->
