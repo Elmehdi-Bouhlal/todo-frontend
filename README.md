@@ -273,3 +273,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Cleaned up some legacy code from early development. -->
 
 <!-- Improved project structure and cleaned up unused files. -->
+
+<!-- Noted some ideas for the next sprint. -->
