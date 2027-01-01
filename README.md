@@ -267,3 +267,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Explored new ideas for the front-end architecture. -->
 
 <!-- Working on improving the overall user experience. -->
+
+<!-- Brainstorming ideas for improving the UI layout. -->
