@@ -271,3 +271,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Brainstorming ideas for improving the UI layout. -->
 
 <!-- Cleaned up some legacy code from early development. -->
+
+<!-- Improved project structure and cleaned up unused files. -->
