@@ -269,3 +269,5 @@ For more information on using the Angular CLI, including detailed command refere
 <!-- Working on improving the overall user experience. -->
 
 <!-- Brainstorming ideas for improving the UI layout. -->
+
+<!-- Cleaned up some legacy code from early development. -->
